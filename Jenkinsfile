@@ -17,6 +17,7 @@ pipeline {
                 cd /home/puppy/MT_ws
                 catkin_make
                 '
+                '''
             }
         }
 
