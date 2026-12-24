@@ -30,6 +30,11 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>message_runtime</exec_depend>
   <build_depend>gpscom</build_depend>
+  <build_depend>cansensor</build_depend>
+  <build_depend>decision</build_depend>
+  <build_depend>localization</build_depend>
+  <build_depend>control</build_depend>
+  <build_depend>chassis</build_depend>
 
 
   <!-- The export tag contains other, unspecified, tags -->
