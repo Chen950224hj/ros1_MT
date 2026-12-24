@@ -29,6 +29,7 @@
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>message_runtime</exec_depend>
+  <build_depend>gpscom</build_depend>
 
 
   <!-- The export tag contains other, unspecified, tags -->
