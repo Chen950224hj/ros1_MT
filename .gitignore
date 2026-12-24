@@ -4,3 +4,5 @@ logs/
 traj_files/
 run_miningtruck.sh
 back_run_miningtruck（复件）.sh
+.catkin_workspace
+.run_miningtruck.sh.swp
