@@ -5,7 +5,7 @@ pipeline {
         stage('Check source') {
             steps {
                 sh 'git submodule update --init --recursive'
-                sh 'test -f src/package.xml'
+                sh 'test -f src/bringup/package.xml'
             }
         }
 
