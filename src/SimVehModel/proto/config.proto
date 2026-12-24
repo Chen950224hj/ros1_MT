@@ -1,0 +1,28 @@
+syntax = "proto3";
+package msgType;
+
+message config
+{
+    VehicleParams vehicle_params = 1;
+    RosTopic ros_topic = 2;
+}
+
+message VehicleParams
+{
+    double T_VCU = 1;                 
+    double T_EPS = 2;                               // unit:s
+    double l = 3;                                   // unit:m
+    double steer_ratio = 4; 
+    double ts = 5;                                  // unit:s
+    double max_steeringwheel_angle_rad = 6;         // unit:rad
+    double X_init = 7;
+    double Y_init = 8;
+    double Psi_init = 179;                            // unit:rad
+}
+
+message RosTopic
+{
+    string loc_topic = 1;
+    string chassis_topic = 2;
+    string control_topic = 3;
+}

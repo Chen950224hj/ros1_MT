@@ -1,0 +1,11 @@
+bool is_dynamic  
+float64 x  
+float64 y  
+float64 z  
+float64 qw 
+float64 qx  
+float64 qy
+float64 qz
+float64 dim_x 
+float64 dim_y
+float64 dim_z

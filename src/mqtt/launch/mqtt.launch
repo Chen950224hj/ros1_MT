@@ -1,0 +1,3 @@
+<launch>
+    <node pkg="mqtt" name="mqtt_node" type="mqtt" output="screen"></node>
+</launch>

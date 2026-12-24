@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="digger550_tooth_urdf">
+
+<link
+  name="base_footprint">
+  <visual>
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+  </visual>
+</link>
+
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.0085226 0.74603 0.71388"
+        rpy="0 0 0" />
+      <mass
+        value="6342.7" />
+      <inertia
+        ixx="624.45"
+        ixy="-0.00022525"
+        ixz="2.1422"
+        iyy="7829.2"
+        iyz="-6.043E-05"
+        izz="7896.7" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.28 0.28 0.28 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Link1">
+    <inertial>
+      <origin
+        xyz="-1.8567 -0.12253 0.6864"
+        rpy="0 0 0" />
+      <mass
+        value="15943" />
+      <inertia
+        ixx="14938"
+        ixy="-90.674"
+        ixz="342.86"
+        iyy="15721"
+        iyz="298.73"
+        izz="25117" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.48 0.48 0.48 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link1.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+<joint name="base_footprint_joint" type="fixed">
+  <origin xyz="0 0 0" rpy="0 0 0" />
+  <parent link="base_footprint"/>
+  <child link="base_link" />
+</joint>
+
+  <joint
+    name="joint1"
+    type="continuous">
+    <origin
+      xyz="-0.0031956 0.74382 1.3942"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link1" />
+    <axis
+      xyz="0 0 1" />
+  </joint>
+  <link
+    name="Link2">
+    <inertial>
+      <origin
+        xyz="-1.4533 -0.55098 0.079938"
+        rpy="0 0 0" />
+      <mass
+        value="22311" />
+      <inertia
+        ixx="33697"
+        ixy="12684"
+        ixz="-1029"
+        iyy="69334"
+        iyz="-611.37"
+        izz="59938" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.28 0.28 0.28  1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint2"
+    type="revolute">
+    <origin
+      xyz="0.14064 -0.007 0.84816"
+      rpy="1.5708 0 0" />
+    <parent
+      link="Link1" />
+    <child
+      link="Link2" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-0.8722"
+      upper="1.3613"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link3">
+    <inertial>
+      <origin
+        xyz="-7.95 -0.55205 0.079938"
+        rpy="0 0 0" />
+      <mass
+        value="22311" />
+      <inertia
+        ixx="33697"
+        ixy="12684"
+        ixz="-1029"
+        iyy="69334"
+        iyz="-611.37"
+        izz="59938" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.27 0.84 0.27 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint3"
+    type="revolute">
+    <origin
+      xyz="6.5 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link2" />
+    <child
+      link="Link3" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.83"
+      upper="-0.5447"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="Link4">
+    <inertial>
+      <origin
+        xyz="0.051602 -0.76907 0.00033906"
+        rpy="0 0 0" />
+      <mass
+        value="24.907" />
+      <inertia
+        ixx="0.21223"
+        ixy="-0.087013"
+        ixz="-3.0654E-06"
+        iyy="0.84922"
+        iyz="-4.4131E-06"
+        izz="1.0346" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.29 0.29 0.29 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/Link4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint4"
+    type="revolute">
+    <origin
+      xyz="3 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Link3" />
+    <child
+      link="Link4" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-0.5036"
+      upper="2.5071"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="finger_Link">
+    <inertial>
+      <origin
+        xyz="8.5119 6.1373 -0.079938"
+        rpy="0 0 0" />
+      <mass
+        value="22311" />
+      <inertia
+        ixx="52555"
+        ixy="-21847"
+        ixz="-1196.1"
+        iyy="50476"
+        iyz="43.373"
+        izz="59938" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/finger_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.34 0.34 0.34 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://digger550_tooth_urdf/meshes/finger_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="fixed1"
+    type="fixed">
+    <origin
+      xyz="-0.53316 -1.8578 0"
+      rpy="3.1416 0 -2.6417" />
+    <parent
+      link="Link4" />
+    <child
+      link="finger_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>

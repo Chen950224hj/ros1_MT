@@ -1,0 +1,110 @@
+Panels:
+  - Class: rviz/Displays
+    Help Height: 189
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /MarkerArray1
+        - /Grid1
+      Splitter Ratio: 0.4985590875148773
+    Tree Height: 450
+Preferences:
+  PromptSaveOnExit: false
+Toolbars:
+  toolButtonStyle: 2
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/MarkerArray
+      Enabled: true
+      Marker Topic: /global_tracked_obstacles_markers
+      Name: tracked_obstacles
+      Namespaces:
+        global_track_box: true
+        global_track_footprint: true
+        global_track_id: true
+        global_track_vel: true
+        input_footprint: true
+      Queue Size: 100
+      Unreliable: false
+      Value: true
+    - Class: rviz/Axes
+      Enabled: true
+      Length: 3.0
+      Line Width: 0.1
+      Name: Base Axes
+      # 固定显示 base_link 坐标系的 x/y/z 三轴箭头
+      # 不管相机怎么转、marker 怎么跑,这个轴始终出现在原点做参考
+      Reference Frame: truck_1/base_link
+      Radius: 0.15
+      Value: true
+    - Class: rviz/Grid
+      Enabled: true
+      Line Style:
+        Line Width: 0.05
+        Value:
+          Style:
+            Class: rviz/Line
+      Name: Grid
+      # 只保留粗主轴,不画细碎的 1m 小格子 —— 干净不抢视线
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane:
+        Value:
+          Normal Cell Count: 0
+      Plane Cell Count: 20
+      Reference Frame: <Fixed Frame>
+      Value: true
+      # 深灰偏青,比旧的 160,160,164 暗很多,在深背景上柔和不刺眼
+      Color: 70; 78; 88
+      # 每格 5m,总共 100m×100m 范围,覆盖典型跟踪场景
+      Cell Size: 5
+  Enabled: true
+  Global Options:
+    # 深灰偏蓝,比旧的 24,24,28 稍亮一点,减少纯黑压抑感
+    Background Color: 28; 32; 38
+    Default Light: true
+    Fixed Frame: truck_1/base_link
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+    - Class: rviz/FocusCamera
+    - Class: rviz/PublishPoint
+      Single click: true
+      Topic: /clicked_point
+  Value: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 40
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 0.75
+      Target Frame: <Fixed Frame>
+      Yaw: 0
+    Saved: ~
+Window Geometry:
+  Height: 900
+  Hide Left Dock: false
+  Hide Right Dock: true
+  Width: 1400
+  X: 100
+  Y: 100

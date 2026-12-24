@@ -1,0 +1,793 @@
+#### 无人矿卡ZT118EV
+协议传输变量命名规则，以小驼峰命名法为主，以小写字母开头，如token、driveModeState；如果是字母的缩写，则可以以大写开头，一般有指令含义的缩写，是一个整体，如ID、IC、ADCU、THCU，ADCUFaultCode。
+
+一、协议更新说明：
+1、基于ZT118EV型号的矿卡的CAN协议进行相对应的数据更新。
+2、新增矿卡识别档墙信息的主题，topic为 wall/miningtruck/[machineID] 
+3、status/miningtruck/[machineID] 主题中systemLevel1FaultCode新增挡墙告警信息（挡墙高度小于标准高度、反坡不足、反坡过大、挡墙缺口宽度大于标准宽度）
+4、Topic: status/miningtruck/[machineID]  新增ADCU底盘软件编号。20260811
+5、Topic: ack/[machineID]  新增0x100-排土点无法到达。20260812
+6、Topic: status/miningtruck/[machineID] 新增是否打滑信息。20260814
+7、新增distance/miningtruck/[machineID]话题，发送实时跟车距离。20260814
+8、新增overTaking/miningtruck/[machineID]话题，发送是否强行超车信息。20260814
+9、Topic: reply/miningtruck/[machineID]，新增type类型：10-overTaking 11-followDistance，表明已收到超车任务和实时跟车距离任务。20260814
+10、Topic: ack/[machineID]，新增type类型：10-overTaking 11-followDistance，表明超车任务已经完成和实时跟车距离任务已经完成。20260814
+11、Topic: paintobstacle/miningtruck/[machineID] ，新增调度系统在地图中指定需要绕障的障碍物轮廓信息。20260901
+12、Topic: task/miningtruck/[machineID], 新增stateType任务状态，以及action中新增subStateType子状态字段，用于计算矿卡实时运行状态。20260909
+13、Topic: loadTask/miningtruck/[machineID],新增矿卡装载操作信息，用于计算矿卡实时运行状态。20260909
+14、Topic: ack/[machineID]、reply/miningtruck/[machineID]，新增type类型：12-loadTask，装载任务指令的ack与reply。20260909
+15、task/miningtruck/[machineID], action中新增subStateType子状态字段值：12-开始装料，新增type值：4-装料。20260915
+16、删除协议 Topic: loadTask/miningtruck/[machineID]，以及reply和ack相关对应值，文档中已删除。20260915
+16、新增 Topic: loadTask/miningtruck/[machineID]，以及reply和ack相关对应值，文档中已删除。20260915
+17、Topic: status/miningtruck/[machineID] 调度任务状态机-父状态码、调度任务状态机-子状态码、完整状态码 20260921
+18、Topic: task/[machineType]/[machineID]中新增roadType路网文件类型，0-前进路段  1-后退路段。20261008
+19、Topic: task/[machineType]/[machineID]中新增roadBackVelLimit路网文件中路段文件对应后退限速值  【新增20261013】
+19、Topic: task/[machineType]/[machineID]中新增type为5-混合规划，主要针对包含后退行驶的路网任务 【新增20261015】
+20、 Topic: status/miningtruck/[machineID]   话题删除系统和车辆一、二、三级故障。另外，新增话题为Topic: fault/miningtruck/[machineID]，用于传送故障信息。【新增20261016】
+二、具体协议内容：
+#### Topic: status/miningtruck/[machineID]                                                                       
+#### publisher:无人矿卡
+#### subscriber:调度系统
+#### QoS:0  //矿卡收到信息需回复确认
+#### 发送周期：500ms                                     20250519更新
+
+{
+    "token":,                    //string，保留口号位，验证身份
+    "heartBeat":,                //int,心跳信号
+#    "soc":,                      //int,矿卡电量/油量
+    "driveModeState":,           //int,驾驶模式状态：0-人工驾驶 1-UI自动驾驶 2-远程驾驶 3-自动驾驶 4-仿真模式
+    "GPS":{"x":, "y":, "z":,},   //float,GPS坐标信息
+    "heading":,                  //float,偏航角        
+    "velocity":,                 //float,速度
+    "pitch":,                    //float,俯仰角   
+    "roll":,                     //float,横滚角
+    "gpsStatus":,                //int,GPS状态
+    "acc":{"x":, "y":, "z":,},   //float，加速度
+#    "oilConsumption":,           //发动机燃油消耗率（瞬时油耗）
+#    "oilTotalConsumption":,      //发动机累计燃油消耗（累计油耗）
+#    "tripDistance":,             //发动机单机里程（实际是仪表单计里程）    
+#    "totalDistance":,            //发动机累计里程（实际是仪表总计里程）
+#    "ICtotalDistance":,          //仪表累计里程（实际是仪表总计里程）
+    "globalPlanStatus":,         //int,一级故障码, 0(默认): 无故障, 1: 流程错误，规划失败, 2: 起点不在边界，
+                                 //3: 终点不在边界，4: 位置发生移动不规划，5: 路径冲突，
+                                 // 6: 其他车辆路径卡住，无法协同, 7: 文件格式不匹配，8: 文件路点太少，
+                                 // 9: 文件不存在, 10: 相邻路段衔接较远，11: 规划起点路段太远，
+                                 // 12: 规划器接收车辆类型未知，13: 规划器平滑失败，14: 规划器生成轨迹类失败,
+                                 //15: 规划器横向无解，16: 规划器纵向无解, 17: 启动横向误差大，
+                                 // 18: 起始航向偏差大, 19 障碍物停车, 20: 车辆行驶中收到新的规划任务, 21: 车道偏移停车 
+                                 //22:行驶中横向误差大, 23:绕障路径存在碰撞 24:绕障空间不足, 25: 绕障速度过快 
+#    "modeSwitchStatus":,	 //int，车上按钮的模式硬开关（自动驾驶准入开关）0-关闭,1-打开
+    "autoDriveReady":,	         //int,系统自动驾驶准备 0-未准备好 1-已准备好
+    "actionState":,	         //int,决策行为状态 1-自动行驶中 2-到达任务终点 3-障碍物停车 4-故障停车 5-卸载中 6-等待状态 7-人工驾驶状态 8-紧急停车 
+		                 //9-绕障中 10-调度停车 11-跟车停车 12-AEB舒适停车 	13-AEB紧急停车 14-远程驾驶中 15-会车停车
+    "parkStatus":,               //int,驻车状态，0-not available,1-enable,2-disable,3-error
+    "version":,                  //string,版本号
+    "gear":,                     //int,档位信息,0-N,1-D,2-R
+    "curvature":,  	         //float,实际曲率
+    "planModeState":,		 //int,规划模式状态 1-栅格地图规划 2-路网路段规划 【修改20250724】
+    "GWRssi":,                   //float,网关接收信号强度指示
+    "GWRsrp":,                   //float,网关参考信号接收功率
+    "GWRsrq":,                   //float,网关参考信号接收质量
+    "GWSinr":,                   //float,网关信号与干扰加噪声比
+
+    "currentVelocityLimit" :,   //float,当前限速 20240428
+    "minDistance":, 		//float,车辆与参考线之间的横向误差 20250519
+
+    "tireId":[],    		// float64[10] 轮胎ID 0-1轴左1轮胎 1-1轴左2轮胎 2-2轴左1轮胎 3-2轴左2轮胎 4-2轴左3轮胎 5-2轴左4轮胎 6-3轴左1轮胎 7-3轴左2轮胎 8-3轴左3轮胎 9-3轴左4轮胎
+
+    "tirePress":[],		//float64[10] 轮胎压力 0-1轴左1轮胎胎压 1-1轴左2轮胎胎压 2-2轴左1轮胎胎压 3-2轴左2轮胎胎压 4-2轴左3轮胎胎压 
+                  	//            5-2轴左4轮胎胎压 6-3轴左1轮胎胎压 7-3轴左2轮胎胎压 8-3轴左3轮胎胎压 9-3轴左4轮胎胎压
+
+    "tireTemp":[],		//float64[10] 轮胎温度 0-1轴左1轮胎胎温 1-1轴左2轮胎胎温 2-2轴左1轮胎胎温 3-2轴左2轮胎胎温 4-2轴左3轮胎胎温 
+                  	//            5-2轴左4轮胎胎温 6-3轴左1轮胎胎温 7-3轴左2轮胎胎温 8-3轴左3轮胎胎温 9-3轴左4轮胎胎温
+                  
+    "totalWeight":,		//float 货物、货箱总重量
+
+    "intervention":, 		//int 人工干预  0-安全员没有干预 1-安全员干预
+ 
+    "brakePedelState":,		//int 踩下制动踏板  0-安全员没有踩踏制动踏板 1-安全员踩踏制动踏板
+
+    "ehiOperationState":, 	//int 转动方向盘    0-安全员没有转动方向盘 1-安全员转动方向盘
+    "vehicleInPressButtonFeedback":, 	//int 车内无人驾驶开关状态    0-关闭 1-打开
+    "vehicleOutPressButtonFeedback":, 	//int 车外无人驾驶开关状态    0-关闭 1-打开
+    "vehicleSoftVersion":, //string，底盘ADCU软件编号，若开发阶段号为1，版本信息显示为“硬件版本号-开发阶段号-版本迭代号-年月日”；若开发阶段号为其它，则版本信息显示方式为“硬件版本号-主版本号-子版本号-修订版本号-年月日”。
+    "isSlip":, //bool  是否打滑 0-正常 1-打滑
+    
+    "parentStateCode":,         //uint32 调度任务状态机-父状态码
+    "subStateCode":,           //uint32 调度任务状态机-子状态码
+    "fullStateCode":,          //uint32 调度任务状态机-完整状态码(父*1000+子)
+
+}
+
+
+#### Topic: addition/miningtruck/[machineID]                                                                       
+#### publisher:无人矿卡
+#### subscriber:调度系统
+#### QoS:0  
+#### 发送周期：ms                                     IPC的控制指令数据
+{
+    "targetThrottle":,             //IPC目标油门开度         取值范围：0～100        
+    "loadStatus":,             //IPC装载状态      0:无效，1：空载，2：满载，3：半载
+    "targetDec":,        //IPC目标车辆减速度       取值范围：-20.47～20.47
+    "velocityLimit":,    //速度限制，目前设置的为25km/h
+    "targetGear":,      //IPC目标档位            0：N，1：D，2：R，3：预留
+    "targetCurverature":,        //IPC目标曲率            取值范围：-8032～8031.8
+    "parkcmd":,   //IPC驻车请求            0释放驻车，1请求驻车
+    "redunBrkReq":,         //IPC冗余制动请求         取值范围：0～3
+    "targetAcceleration":,         //IPC目标车辆加速度
+    "vehStartReq":,         //IPC车辆启动请求         取值范围：0～3
+    "autoDrivingEnable":,              //IPC自动驾驶请求         取值范围：0～3   0不允许，1允许
+    "ipcLiveCount":,       //IPC生命信号            取值范围：0～15
+    "brkCtrlMode":,              //IPC制动控制方式         取值范围：0～3
+    "ebsDeceReq":,             //   IPC EBS减速度请求       取值范围：-20.47～20.47     
+    "elecTqPctReq":,             //IPC电制动扭矩百分比请求  取值范围：0～100
+    "rtdTqPctReq":,        //IPC缓速器扭矩百分比请求  取值范围：0～100
+    "wireCalibReq":,    //IPC线控标定请求         取值范围：0～3  0：无请求，1：请求进入线控标定，2、3：预留
+    "wireCalibGearEna":,      //IPC线控标定档位使能      0：不使能，1：使能
+    "wireCalibThroEna":,        //IPC线控标定油门使能      0：不使能，1：使能
+    "wireCalibBrkEna":,   //IPC线控标定制动使能      0：不使能，1：使能
+    "wireCalibParkEna":,         //IPC线控标定驻车使能      0：不使能，1：使能
+    "wireCalibSteerEna":,         //IPC线控标定转向使能      0：不使能，1：使能
+    "autoDrvSwSta":,         //IPC自动驾驶开关状态      0：关闭，1：开启
+    "turnLightEnable":,              //IPC转向灯请求命令        0：未请求，1：请求左转灯，2：请求右转灯，3：请求双闪灯
+    "lowBeamReq":,       //IPC近光灯请求           0：关闭，1：开启
+    "highBeamReq":,              //IPC远光灯请求           0：关闭，1：开启
+    "blindLampReq":,             //IPC盲区工作照明灯请求    0：关闭，1：开启  
+    "frontWorkLampReq":,             //IPC前工作照明灯请求      0：关闭，1：开启
+    "platWorkLampReq":,        //IPC平台工作照明灯请求     0：关闭，1：开启
+    "fogLampReq":,    //IPC雾灯请求             0：关闭，1：开启
+    "hornReq":,      //IPC喇叭请求             0：关闭，1：开启
+    "positionLampReq":,        //IPC示廓灯请求            0：关闭，1：开启
+    "rotWarnLampSta":,   //IPC旋转警灯请求          0：关闭，1：开启
+    "axlediffValveSta":,         //IPC轴差速阀请求          0：关闭，1：开启
+    "wiperReq":,         //IPC雨刮请求(车载端不支持，预留) 0：关闭，1：雨刮慢档，2：雨刮快档，3：雨刮间歇档
+    "eacReq":,         //IPC空调控制请求   0:无请求,1:制冷低档,2:制冷中档,3:制冷高档,4:制热低档(预留),5:制热中档(预留),6:制热高档(预留
+    "unloadRequest":,              //IPC货箱控制请求   0:货箱控制关闭,1:货箱举升,2:货箱保持,3:货箱回落
+    "loadStatus":,       //IPC装载状态      0:无效，1：空载，2：满载，3：半载
+    "vehMode":,              //车辆模式控制      0:不控制，1:混动禁止模式，2:纯电模式，3:停车发电模式
+    "oilTankChangCmd":,             //主副油箱切换控制   0:不控制,1:切换至主油箱,2:切换至副油箱,3:保留        
+}
+
+
+#### Topic: adcu/miningtruck/[machineID]
+#### publisher: 矿卡
+#### subscriber: 调度系统
+#### QoS: 0
+//根据燃油矿卡ADCU_CAN4通讯协议解析转发
+{
+    "actualCurverature":,       //ADCU转发实际曲率 （实际曲率）              取值范围：-8032～8031.75
+    "gear":,          //ADCU转发实际挡位（当前档位）  0：N，1：D，2：R，3：预留
+    "vehspd":,        //ADCU车速信号（当前车速 ）    取值范围：0～200
+    "actAccPedPos":,      //真实油门踏板开度   0～100
+    "driveMode":,     //驾驶模式    0：人工驾驶，1：自动驾驶，2：线控标定，5：下线调检模式
+    "parkStatus":,        //int,驻车状态，0-not available,1-enable,2-disable,3-error  0不可获取，1挂上，2释放，3错误
+    "keyOnSta":,     //钥匙KeyOn状态          0：无效，1;有效
+    "emergStopSwSta":,       //急停开关状态            0：无效，1;有效
+    "brkPedPos":,               //制动踏板开度            0~100
+    "wagonStatus":,          //#货箱状态    0货箱未控制，1举升中，2举升上限，3保持，4回落中，5回落到底，6货箱控制系统故障，7预留
+    "wagonBoxPos":,    //#货箱位置    0货箱下放到位，1货箱中间位置，2货箱举升到位，3异常
+    "autoDriveReady":,     //ADCU自动驾驶准备状态    0：没准备好，1：已准备好
+    "THCUCurrentGear":,           //变速箱实际档位
+    "SCUReqGear":,         //换档杆档位  0x00:N档，0x63:M-，0x64:M，0x65:M+，0x2B:R档，0xC1:D档，0xFB:P档
+    "engSpd":,          //ADCU转发发动机转速     0～8031.875
+    "engActTqPct":,            //ADCU转发发动机实际扭矩百分比         发动机实际扭矩整数部分
+    "foundationBrake":,          //ADCU转发EBS基础刹车 ,理解为常规制动        0没有使用常规制动，1正在使用常规制动，2保留
+    "XBRSystemSta":,             //XBR系统状态  0：接受任何外部制动请求，1：仅接受XBR最高优先级，2：不接受外部请求，3：不支持
+    "EPBSystemState":,            //EPB无人驾驶响应状态     0:Driverless not Ready,1：Driverless Ready，2：Driverless Active,3:Not available
+    "EPBParkBtSwSta":,              //EPB面板驻车启动开关状态  0:无效，1：有效
+    "EPBRelsBtSwSta":,          //EPB面板驻车释放开关状态   0:无效，1：有效              20251224新增
+    "ADCUFaultCode":,           //ADCU故障码(线控系统)    多个故障同时存在时轮询发送故障码
+    "rtdWorkCondition":,        //int 缓速器具备工作条件  0:不具备，1：具备                  20251224新增                
+    "THCUVehReadySta":,            //整车Ready状态        Ready有效表示整车动力系统就绪,0:未Ready,1:Ready,其它:无效
+    "THCUVehFaultSta":,             //整车故障状态(动力系统) 0:无故障,1:一级故障(报警),2:二级故障(跛行),3:三级故障(禁行
+    "THCUWireCtrlGearMode":,             //线控档位模式反馈      0:未准备就绪,1:准备就绪,2:激活,3:保留
+    "THCUWireCtrlDrvMode":,               //线控驱动模式反馈      0:未准备就绪,1:准备就绪,2:激活,3:保留
+    "THCUWireCtrlBrkMode":,              //线控电制动模式反馈     0:未准备就绪,1:准备就绪,2:激活,3:保留
+    "THCUVehMode":,             //车辆模式反馈          0:THCU自动控制,1:混动禁止模式,2:纯电模式,3:停车发电模式
+    "THCULiveCnt":,         //THCU生命信号         0~15循环发送
+    "THCUIMMotSpd":,          //IM电机转速 rpm  -30000～35535
+    "THCUTMMotSpd":,               //TM电机转速 rpm  -30000～35535
+    "THCUIMMotTq":,                  //IM电机扭矩 Nm   -30000～35535
+    "THCUTMMotTq":,                 //TM电机扭矩 Nm   -30000～35535
+    "THCUPTOSwSta":,             //取力器开关状态   0:开关关闭，1：开关打开，2：无效，3：无效
+    "THCUPTOReq":,             //取力器请求      0:没有取力器工作需求，1:有取力器工作需求，3:无效
+    "THCUPTOSta":,            //取力器状态      0:取力器断开，1:取力器结合，3:无效
+    "THCUFaultLvlBMS":,               //BMS故障等级     0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重）
+    
+    "highBeam":,           //远光灯状态     0：关闭，1：开启
+    "lowBeam":,               //近光灯状态     0：关闭，1：开启
+    "fogLamp":,           //雾灯状态       0：关闭，1：开启
+    "blindLamp":,               //盲区/后部工作照明灯状态    0：关闭，1：开启
+    "frontWorkLamp":,              //前工作照明灯状态          0：关闭，1：开启
+    "hornAir":,          //气喇叭状态               0：关闭，1：开启
+    "leftTurn":,               //左转向灯状态             0：关闭，1：开启
+    "rightTurn":,             //右转向灯状态             0：关闭，1：开启
+    "brkLamp":,         //制动灯状态               0：关闭，1：开启
+    "platWorkLamp":,        //平台工作照明灯状态        0：关闭，1：开启
+    "backupLamp":,               //倒车灯+倒车蜂鸣器状态     0：关闭，1：开启
+    "THCUFaultLvlIMMot":,           //IM电机故障等级     0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重）
+    "THCUFaultLvlTMMot":,            //TM电机故障等级   0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重）
+    "THCUFaultLvlTCU":,               //TCU故障等级     0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重）
+    "THCUFaultLvlHCU":,                //HCU故障等级     0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重）
+    "THCUFaultLvlCCU":,               //CCU(离合器)故障等级  0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重
+    "THCUFaultLvlEng":,               //发动机故障等级       0:无故障，1：一级故障（轻微），2：二级故障（一般），3：三级故障（严重
+    "THCUVehSpd":,              //车速     0～200km/h
+    "THCUVehFaultCode":,       //整车故障码(动力系统)  0~65536  多个故障同时存在时轮询发送故障码
+    
+    "liveCount":,             //ADCU生命信号               取值范围：0～15
+    "ADCURtdActTqPct":,             //缓速器实际扭矩百分比   -125~125
+    "ADCURtdTgtTqPct":,             //缓速器目标扭矩百分比   -125~125
+}
+
+#### Topic: ic/miningtruck/[machineID]
+#### publisher: 矿卡
+#### subscriber: 调度系统
+#### QoS: 0
+//根据燃油矿卡ADCU_CAN通讯协议解析转发
+{
+    "ICBatSOC":,             //电池电量             0~100%        
+    "ICFuelLevel":,             //燃油液位百分比(主油箱) 0~100%
+    "ICVehSpd":,        //车速                 km/h   需发送带小数点的车速(高精度)
+    "ICBrkPressLowWarn":,    //制动压力低报警        0:无效，1：有效
+    "ICUpGradeCmd":,      //仪表升级指令          0：无指令，1：确认升级，2：延迟升级，3：取消升级
+    "ICEngOilPress":,        //机油压力             0～1000Kpa
+    "ICEngWaterTemp":,   //发动机冷却液温度       -40～215deg
+    "ICBatTemp":,         //电池温度              -40～215deg
+    "ICFuelLevel_Aux":,         //燃油液位百分比(副油箱)      0～100%
+    "ICFrontPress":,         //行车制动器气压回路1 (前桥)   0～2000Kpa
+    "ICRearPress":,              //行车制动器气压回路2 (后桥)   0～2000Kpa
+    "ICTripDistance":,       //小计里程       0～526385151.90Km
+    "ICTotalDistance":,              //累计里程       0～526385151.90Km
+}
+
+#### Topic: lcc/miningtruck/[machineID]
+#### publisher: 矿卡
+#### subscriber: 调度系统
+#### QoS: 0
+//根据燃油矿卡ADCU_CAN4通讯协议解析转发
+{
+    "LCCHornAirSta":,           //气喇叭状态               0：关闭，1：开启
+    "LCCLeftTurnSta":,           //左转向灯状态             0：关闭，1：开启
+    "LCCRightTurnSta":,      //右转向灯状态             0：关闭，1：开启
+    "LCCBrkLampSta":,           //制动灯状态               0：关闭，1：开启
+    "LCCPlatWorkLampSta":,           //平台工作照明灯状态        0：关闭，1：开启
+    "LCCBackupLampSta":,      //倒车灯+倒车蜂鸣器状态     0：关闭，1：开启
+    "LCCWagonBoxUpWorkSta":,           //货箱举升电磁阀状态        0：关闭，1：开启
+    "LCCWagonBoxDownWorkSta":,           //货箱下降电磁阀状态         0：关闭，1：开启
+    "LCCRotWarnLampSta":,      //旋转警灯状态              0：关闭，1：开启
+    "LCCAxleDiffValveSta":,           //轴差速阀状态              0：关闭，1：开启
+    "LCCHornElcSta":,           //电喇叭状态                0：关闭，1：开启
+    "LCCEACWorkSta":,      //空调运行状态     0:无请求，1:制冷低档，2:制冷中档，3:制冷高档，4:制热低档(预留)，5:制热中档(预留)，6:制热高档(预留)
+    "LCCRedunBrkSta":,      //冗余制动电磁阀状态    0:冗余制动关闭，1:冗余制动开启，2:预留，3:预留
+}
+
+
+#### Topic: obstacle/miningtruck/[machineID]                                                                        
+#### publisher:矿卡
+#### subscriber:调度系统
+#### QoS:0
+//无人矿卡派发给调度系统感知系统的障碍物顶点信息                基于最新的软件框架，应该是使用下面的障碍物主题消息，但目前规划模块还没来得及修改相关代码，暂时先沿用之前的障碍物主题。20260105
+{
+         "obstaclePositionX":[],             //顶点位置x
+         "obstaclePositionY":[],             //顶点位置y
+         "startS":,                          //参考车道线与障碍物最近纵向距离
+         "startL":,                          //参考车道线与障碍物最远横向距离
+         "endS":,                            //参考车道线与障碍物最近纵向距离
+         "endL":,                            //参考车道线与障碍物最远横向距离
+}
+
+
+#### Topic: crossobstacle/miningtruck/[machineID]                                                                        
+#### publisher:矿卡
+#### subscriber:调度系统
+#### QoS:0
+//无人矿卡派发给调度系统感知系统在绕障过程中的障碍物轮廓信息       20260205
+{
+    "crossObstacle": [                    //绕障过程中障碍物个数
+        {
+            "points": [               //绕障过程中障碍物轮廓点
+                {"x": , "y": ,}...
+            ],
+	    ...
+        }
+    ]
+}
+
+
+#暂时先用上面那个主题，下面这个主题待规划模块更新完成后，使用下面的主题。
+#### Topic: obstacle/miningtruck/[machineID]                                                                        
+#### publisher:矿卡
+#### subscriber:调度系统
+#### QoS:0
+//无人矿卡派发给调度系统感知系统的障碍物信息                
+{
+  "obsDis":,               // 障碍物距离
+  "startS":,               // 感知障碍物轮廓横向最近点
+  "startL":,               // 感知障碍物轮廓纵向最近点
+  "endS":,               //感知障碍物轮廓横向最远点 
+  "endL":,               //感知障碍物轮廓纵向最远点 
+
+  "id":,                      // 障碍物停车信息（id/类型/轮廓）
+
+  "semantic": {         //图像语义类别分类
+    "unknown":,         //未知
+    "car":,             //小车
+    "truck":,           //卡车
+    "bus":,             //公共汽车
+    "bicycle":,         //自行车
+    "motorbike": ,      //摩托车
+    "pedestrian":,      //行人
+    "animal":,          //动物
+    "type":,           // 语义类别枚举值
+    "confidence":         // 置信度 0-1
+  },
+
+  "state": {           //状态
+    "pose": {          //姿态
+      "position": {    //位置坐标
+        "x":,
+        "y":,
+        "z": 
+      },
+      "orientation": { //方向坐标
+        "x":,
+        "y":,
+        "z":,
+        "w": 
+      }
+    },
+    "orientationReliable": , //评价方向输出质量
+
+    "twist": {         //瞬时运动状态
+      "linear": {      //线速度
+        "x": ,
+        "y": ,
+        "z": 
+      },
+      "angular": {     //角速度
+        "x":,
+        "y":,
+        "z": 
+      }
+    },
+    "twistReliable":, //评价运动状态输出质量
+
+    "acceleration": {  //加速度
+      "linear": {
+        "x":,
+        "y":,
+        "z": 
+      }
+    },
+    "accelerationReliable": //评价加速度输出质量
+  },
+
+  "shape": {           //形状
+    "boundingBox":,   //包围盒
+    "cylinder":,       //圆柱体
+    "polygon":,        //多边形
+    "type":,           //类型
+
+    "dimensions": {    //尺寸
+      "x":,
+      "y":,
+      "z": 
+    },
+
+    "footprint": [     //所占区域/投影轮廓
+      {
+        "x":,
+        "y":,
+        "z": 
+      },
+      ...                    // 其余多边形顶点
+    ]
+  }
+}
+
+
+
+#### Topic: command/miningtruck/[machineID]
+#### publisher调度服务
+#### subscriber::智能设备
+#### QoS: 2 // 矿卡收到信息需回复确认
+//设备执行任务的命令
+{
+    "msgID":,     //String 命令消息Id【20240826新增】
+    "action":,	//(重新定义如下列)  0-命令清零  1-停止任务命令 2-暂停任务命令 3-紧急停车命令   
+                //0 命令清零(若前一个命令为暂停任务紧急停车，清零表示继续任务；若前一个命令为停止任务，表示可以接收新的任务)  
+                //1 停止任务命令（车辆安全停止下来。装备回复“已收到”，停止下来后，回复“已停止任务”。任务清空）
+                //2 暂停任务命令（车辆安全停止下来。装备回复“已收到”，停止下来后，回复“已暂停任务”。暂停任务，任务不清空）   
+                //3 紧急停车命令（车辆立即停止下来，装备回复“已收到”。暂停任务，任务不清空）
+}
+
+
+#### Topic: task/miningtruck/[machineID]                                                                                     
+#### publisher:调度系统
+#### subscriber:无人矿卡
+#### QoS:2  //矿卡收到信息需回复确认
+//调度系统派发给无人矿卡的任务
+{
+    "token":,         //字符串,保留口令位，验证身份
+    "taskID":,        //矿卡任务ID号
+	  "stateType":,	    //int,任务状态：1-装载任务,2-卸载任务,3-补能任务,4-收车任务,5-维修任务,6-避爆任务,8-卸料任务
+    "msgID":,         //
+    "loadStatus":,        //是否重载 0-空载 1-重载
+    "autoDivingDetourSwitch":,        //是否开启路网自动绕障 0-关闭 1 -开启 【新增20250724】
+    "autoParkingDetourSwitch":,        //是否开启区域自动绕障 0-关闭 1 -开启 【新增20250724】
+    "perSwitch":,        //是否关闭感知开关 0-开启 1-关闭 【新增20250724】
+
+    "actionNum":,    //子任务数量 对应下面actionID个数
+    "action":        //子任务信息列表
+    [
+        {
+            "ID":,                                    //子任务ID号,从1开始递增
+            "type":,                                  //子任务类型 1-行车规划,  2- 泊车规划, 3-卸斗, 4-装料【新增20260915】, 5-混合规划（包含后退行驶的相关任务）【新增20261015】
+			      "subStateType":,	//int,子任务状态：1-驶向目标区域入口,2-到达目标区域入口,3-驶向目标区域排队车位,4-到达目标区域排队车位,5-驶向目标区域下一个排队车位,6-到达目标区域下一个排队车位,7-驶向目标区域目标点,8-到达目标区域目标点,9-驶向目标区域出口,10-到达目标区域出口,11 开始卸料
+												//12-开始装料【新增20260915】
+            "regionID":,                              //区域编号 1-装载区  2-卸载区  3-停车场
+            "gripVelLimit":,			      //区域限速
+            "startPosition":{"x":, "y":, "heading":},	//掉头task中间栅格规划的起点【新增20260113】
+            "targetPosition":{"x":, "y":, "heading":, "type":, "areaName":},     //目标点坐标(double)、航向(double)、属性(int)、区域名(string) 属性：1-装载区排队点,2-装载区装载点,3-卸载区排队点,4-卸载点,5-区域出口点,6-区域入口点,7-其他区域排队点
+            "roadNum":,               
+            "roadCode":[],                           //本车道路网轨迹段
+            "roadCodeReturn":[],                     //对向车道路网轨迹段
+            "roadVelLimit":[],			                 //路段文件对应限速值
+            "roadBackVelLimit":[],			              //路段文件对应后退限速值  【新增20261013】
+            "roadType":[],			                      //路段文件对应类型  0-前进路段  1-后退路段 【新增20261008】
+            "trajFile":,                                                      //字符串，轨迹文件名称
+			      "extraOperate":{			//任务的额外操作对象
+				        "commands":[1],			//命令数字数组，该action额外操作，1 表示进入卸载点挡墙扫描检测,2 表示离开卸载点挡墙扫描检测
+				        "data":{				//命令对应的数据
+                "unloadSpace": [	//卸载车位坐标，x double类型,y double类型值
+                  {"x":, "y": },
+                  {"x":, "y": },
+                  {"x":, "y": },
+                  {"x":, "y": }
+                ]
+				      }
+			      }
+        },
+        ......
+    ],
+}
+
+#### Topic: switch/miningtruck/[machineID]
+#### publisher：调度服务
+#### subscriber::智能设备
+#### QoS: 2 // 矿卡收到信息需回复确认
+//模式切换命令
+{
+    "action":,    // 0 切换至人工驾驶   3 切换至远程自动驾驶 
+}
+
+
+#### Topic: detour/miningtruck/[machineID]
+#### publisher：调度服务
+#### subscriber::智能设备
+#### QoS: 2 // 矿卡收到信息需回复确认
+//绕障命令
+{
+    "action":,         // 0-不绕障 1-绕障 
+    "serialNum":,      //int
+    "msgID":,	         //String,调度后台发送的命令消息Id 【新增20240826】
+    "timeStamp":,      //int
+}
+
+
+#### Topic: overTaking/miningtruck/[machineID]
+#### publisher：调度服务
+#### subscriber::智能设备
+#### QoS: 2 // 矿卡收到信息需回复确认
+//绕障命令
+{
+    "action":,         //int, 0-不超车 1-超车 
+    "serialNum":,      //int,
+    "msgID":,	         //String,调度后台发送的命令消息Id 【新增20260814】
+    "timeStamp":,      //int
+}
+
+#### Topic: ack/[machineID]
+#### publisher:智能设备
+#### subscriber:调度服务
+#### QoS: 0
+//设备执行任务的回执//任务执行情况  20240428更新
+{
+    "type":,            //int,指令类型 1-task 2-command 3-switch 4-detour 5-tempVel 6-light 7-horn 
+                        // 8-停车点停车 9-故障停车继续行驶【修改20250722】 10-overTaking 11-followDistance
+    "taskID":,            //String，任务ID号
+    "msgID":,             //String,调度后台发送的命令消息Id
+    "status":,	        //int,0-执行成功 1-执行失败
+    "taskErrorCode":,	//int,task执行情况 0-正常 0x01-起点不在边界内 0x02--终点不在边界内 0x04-规划失败-流程错误 0x08-启动横向误差大
+                                    // 0x10-无法到达终点位置 0x20-位置发生移动不规划  0x40-接收到原地掉头路网序列 0x80-规划器未关闭接收到新任务
+                                    // 0x100-无法到达排土点(执行到排土点任务时车辆卡住) 
+    "cmdErrorCode":,	//int,cmd执行情况 0-正常 
+    "switchErrorCode":,	//int,switch执行情况 0-正常 0x01-自动驾驶切换失败
+    "detourErrorCode":,	//int,detour执行情况 0-正常 0x01-左右侧无法绕障 0x02-左右侧无法绕障 
+}
+
+
+#### Topic: reply/miningtruck/[machineID]
+#### publisher: 智能设备
+#### subscriber: 调度服务
+#### QoS: 2 // 矿卡收到指令之后回复调度后台收到消息//表明已收到任务
+{
+    "type":"",       //int，指令类型，1-task 2-command 3-switch 4-detour 5-tempVel 6-light 7-horn 
+                    // 8-停车点停车 9-故障停车继续行驶【修改20250722】 10-overTaking 11-followDistance
+    "taskID":,
+    "msgID":,	     //String,调度后台发送的命令消息Id
+}
+
+
+#### Topic: avoid/miningtruck/[machineID]
+#### publisher: 智能设备 只发一次
+#### subscriber: 调度服务
+#### QoS: 2 // 调度服务收到信息需回复确认
+//设备执行任务的命令
+{
+    "ID":,                          //string，设备ID号
+    "taskID":,                      //string，当前设备任务ID
+    "GPS":{"x":, "y":, "z":,},      //float,GPS坐标信息
+    "heading":,                       //float，朝向
+    "obstruction": {
+        "distance": ,  //float，障碍物中心点与车头距离
+        "x": ,         //float，障碍物中心点坐标x
+        "y": , 	     //float，障碍物中心点坐标y
+        "type":,       //int,-1为未知，0为人，1为车，2为碎石
+    }, // 障碍物信息
+    "time":	     // 时间戳，对应返回带时戳的回执信息
+}
+
+
+路段文件：路点集合
+{
+    "x":,
+    "y":,
+    "curvature":,
+    "heading":,
+}
+
+
+#### Topic: tempVel/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber:  智能设备
+#### QoS: 0
+//临时限速
+{
+    "ID":,                             //string，设备ID号
+    "taskID":,                    //string，当前设备任务ID
+    "msgID":,	   //String,调度后台发送的命令消息Id
+    "isLimitVel":,  //int 是否限速 0-取消限速  1-限速 
+    "tempVelLimit":,       //int 临时限速值
+}
+
+
+#### Topic: distance/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber:  智能设备
+#### QoS: 0
+//跟车距离
+{
+    "ID":,                 //string，设备ID号
+    "taskID":,             //string，当前设备任务ID
+    "msgID":,	             //String,调度后台发送的命令消息Id
+    "followDistance":,       //float 跟车距离
+}
+
+
+
+#### Topic: light/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber:  智能设备
+#### QoS: 0
+//灯光控制
+{
+    "ID":,          //string，设备ID号
+    "taskID":,      //string，当前设备任务ID
+    "msgID":,	    //String,调度后台发送的命令消息Id
+    "lightCtrl":,   //uint 灯光控制 0-全部关闭 0x01-近光灯请求 0x02-远光灯请求 0x04-盲区照明灯请求 0x08-前工作照明灯请求 0x10-平台工作照明灯请求 0x20-雾灯请求(比如0x11，表示同时开启近光灯和平台工作照明灯)
+                          
+}
+
+#### Topic: horn/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber:  智能设备
+#### QoS: 0
+//喇叭控制
+{
+    "taskID":,      //string，当前设备任务ID
+    "msgID":,	    //String,调度后台发送的命令消息Id
+    "isEnabled":    //0-禁用   1-启用                                   
+}
+
+#### Topic: backendreply/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber: 智能设备-矿卡
+#### QoS: 2 // 调度后台收到指令之后回复矿卡收到消息//表明已收到消息【新增20241217】
+{
+    "taskID":,	   //String,type类型消息对应的taskId
+    "msgID":,	   //String,矿卡发送type消息对应的msgId
+    "type":,       //int，收到type消息类型的回复，1-ack,2-avoid (1-调度后台收到ack回复;2-调度后台收到障碍物avoid回复)
+}
+
+
+#### Topic: continueDrive/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber: 智能设备-矿卡
+#### QoS: 2 // 故障停车并故障消失后，继续行驶【新增20250722】
+{
+    "taskID":,	   //String,type类型消息对应的taskId
+    "msgID":,	   //String,矿卡发送type消息对应的msgId
+    "isContinue":, //int，0-默认 1-继续
+}
+
+
+#### Topic: parkPotpark/miningtruck/[machineID]
+#### publisher: 调度服务
+#### subscriber: 智能设备-矿卡
+#### QoS: 2 // 停车点停车【新增20250722】 
+{
+    "taskID":,	   //String,type类型消息对应的taskId
+    "msgID":,	   //String,矿卡发送type消息对应的msgId
+
+    "parkPosition":{"x":, "y":, "heading":},  
+}
+
+
+#### Topic: parking/miningtruck/[machineID]                                                                                  
+#### publisher:建图车或者矿卡
+#### subscriber:调度系统
+#### QoS:0
+#### 周期 500ms  
+//建图车/矿卡发送给调度系统的停车位信息（新增20251226）
+
+{
+  "token":,                        //字符串，保留口令位，验证身份
+  "spots": [
+    {
+      "id":,                       //停车位唯一标识符  
+      "slopeDegree":,              //坡度
+      "wallHeight":,               //墙面高度（单位：米）
+      "positions": [               //四边形顶点坐标数组
+        {"x":, "y": },
+        {"x":, "y": },
+        {"x":, "y": },
+        {"x":, "y": }
+      ]
+    }
+    ...
+  ]
+}
+
+#### Topic: mapping/miningtruck/[machineID]                                                                                  
+#### publisher:矿卡
+#### subscriber:调度系统
+#### QoS:0
+#### 周期  
+#//矿卡发送给调度系统的建图信息（新增20260629）
+#{
+#   "mapStart":,              //bool 是否开始建图
+#   "tifConvert":,            //bool 是否生成tif
+#}
+
+
+#### Topic: wall/miningtruck/[machineID]                                                                                  
+#### publisher:矿卡
+#### subscriber:调度系统
+#### QoS:0
+#### 周期  
+//矿卡发送给调度系统的挡墙信息（新增20260629）
+
+{
+   "wallHeight":,              //float 挡墙高度
+   "wallAngle":,               //float 角度
+   "gapWidth":,               //float 缺口宽度
+}
+
+
+#### Topic: paintobstacle/miningtruck/[machineID]                                                                        
+#### publisher:调度系统
+#### subscriber:矿卡
+#### QoS:0
+//调度系统在地图中指定需要绕障的障碍物轮廓信息       20260901
+{
+    "crossObstacle": [                    //绕障过程中障碍物个数
+        {
+	    "obstacleID":             //障碍物ID
+            "points": [               //绕障过程中障碍物轮廓点
+                {"x": , "y": ,}...
+            ]
+        },
+        ...
+    ]
+}
+
+
+
+#### Topic: fault/miningtruck/[machineID]
+#### publisher: 智能设备
+#### subscriber:  调度服务
+#### QoS: 0
+//无人驾驶系统下发故障码给调度系统，决策发就发，决策不发就不发，触发式发送。
+{
+    "ID":,          //string，设备ID号
+    "taskID":,      //string，当前设备任务ID
+    "msgID":,	    //String,调度后台发送的命令消息Id
+    "moduleName":,            //string 模块名称
+    "faultLevel":,               //int  故障等级
+    "faultCode":,              //string   故障码
+    "faultName":,              //string   故障名称
+    "faultTime":,              //string   故障时间
+    "faultDesc":,              //string   故障原因和接管建议
+                          
+}
+
+
+
+
+三、内部协议转发
+#### 自己内部矿卡与矿卡之间的消息调用，通过mqtt通信，不需要与调度系统交互。
+#### publisher：本矿卡
+#### subscriber:除本矿卡之外的其余矿卡
+#### Qos: 0 //本矿卡的规划消息。    话题名PUBTOPIC6："traj/miningtruck/" + cfgID.CLIENT_ID ，   
+{
+  "header": {
+    "seq": ,
+    "stamp": ,
+    "frame_id": ,
+  },
+  "vehicle_info": {
+    "header": {
+      "seq": ,
+      "stamp": ,
+      "frame_id": ,
+    },
+    "frame_id": ,
+    "vehicle_pose": {
+      "position_x": ,
+      "position_y": ,
+      "heading": ,
+    },
+    "vel": ,
+    "acc": ,
+    "angle": ,
+    "unreached_trajectory": [
+      {
+        "x": ,
+        "y": ,
+        "z": ,
+        "yaw": ,
+        "kappa": ,
+        "s": ,
+        "dkappa": ,
+        "ddkappa": ,
+        "x_derivative": ,
+        "y_derivative": ,
+        "speed": ,
+        "a": ,
+        "relative_time": ,
+        "da": ,
+        "angle": ,
+        "d": ,
+        "type": ,
+        "direction": ,
+      },
+      ......
+    ]
+  }
+}
+
+#### Topic: behavior/miningtruck/[machineID]                                                                       
+#### publisher:无人矿卡
+#### subscriber:其余矿卡
+#### QoS:0  
+#### 发送周期：500ms                                     
+{
+    "truck_id":,             //设备ID        
+    "lane_id":,             //车道ID     
+    "velocity":,            //设备速度
+    "plan_direction":,        //
+    "lane_pos":,            //
+    "narrow":,              //
+}
+

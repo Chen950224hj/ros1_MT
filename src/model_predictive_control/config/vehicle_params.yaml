@@ -1,0 +1,3 @@
+vehicle_params:
+  # 118车前、后轴中心距离，单位：米。
+  wheelbase_m: 5.275

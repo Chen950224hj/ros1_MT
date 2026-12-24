@@ -1,0 +1,45 @@
+vehicle_params {
+  T_VCU: 0.1
+  T_EPS: 0.1
+  l: 5.175
+  steer_ratio: 1
+  ts: 0.01
+  max_steeringwheel_angle_rad: 0.61
+
+    X_init: 395867.125
+  Y_init: 3093352.0
+  Psi_init: 198.562881
+}
+ros_topic {
+  loc_topic: "/gps_data"
+  chassis_topic: "/chassis_state"
+  control_topic: "/mpc_control"
+}
+    X_init: 529454.89203753
+  Y_init: 4633672.53403969
+  Psi_init: 29.45
+
+
+  
+辽宁矿卸载点
+position_x: 529605.4375
+position_y: 4633732.5
+heading: 200.97434997558594
+
+规划起点：529454.89203753,4633672.53403969,29.45895011
+规划终点：529605.43750000,4633732.50000000,200.97434998
+
+  target_position_x: 412532.320
+  target_position_y: 3121975.50
+  target_position_heading: -179.4
+
+
+  target_position_x: 412508.09
+  target_position_y: 3121962.90
+  target_position_heading: -91.1 
+
+   target_position_x: 412532.320
+  target_position_y: 3121962.90
+  target_position_heading: 91.1
+
+

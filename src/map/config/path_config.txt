@@ -1,0 +1,79 @@
+################################################################################
+# 【已废弃 2026-11-16】map 节点不再读取本文件。
+# MapUpdater 现在自动扫描 traj_files 一级目录下全部 *.txt：
+#   - 文件名以 Left/Right 结尾，或含 Area/区域 -> 红色边界
+#   - 其余 -> 路线，RGB(170,219,30)
+#   - 末点与另一文件首点距离 <1m 且航向差 <10° 时自动衔接为同一条线路
+#   - 不衔接的文件各自独立成线，避免折线
+#   - 结果以 MarkerArray 发布到 /paths_markers，运行中目录变化自动刷新
+# 以下旧配置仅作历史参考，修改不会生效。
+################################################################################
+
+################################################################################
+# path_config.txt — map 包静态路径配置
+#
+# 作用：
+#   指定各显示槽位加载哪些 traj 折线文件，由 MapUpdater 发布给 GUI/RViz。
+#
+# 键名 -> 话题：
+#   path    -> /planTrack
+#   path_1  -> /planTrack_1
+#   path_2  -> /planTrack_2
+#   path_3  -> /planTrack_3
+#   path_4  -> /planTrack_4
+#   path_5  -> /planTrack_5
+#   path_6  -> /planTrack_6   （装载区）
+#   path_7  -> /planTrack_7   （卸载区）
+#   path_8  -> /planTrack_8   （停车区，独立区域勿与 path_6 合并）
+#   path_9  -> /planTrack_9   （卸载外圈等）
+#
+# 行格式：
+#   <键>:<文件1>;<文件2>;...
+#   - 以 # 开头的整行为注释（不会加载）
+#   - 多个文件用分号拼接，按顺序连成一条 Path
+#   - 路径相对「工作空间根目录」cwd（与 rosrun 启动目录一致）
+#
+# traj 点文件格式（每行）：
+#   x, y, [可选列...]
+#   只用前两列；示例见本目录 *_line_*.txt 或 traj_files/
+#
+# 使用提示：
+#   1. 同一键不要写多行未注释项（后写的会覆盖/追加取决于实现：当前按行追加到同一槽）
+#      —— 实际为：同一键多行会多次 readPath 追加到同一 Path。建议每键只保留一行启用配置。
+#   2. 切换场景：注释掉当前 path 行，取消注释目标场景行。
+#   3. config/ 下的 *_line_*.txt 为现场样例轨迹，可复制到 traj_files/ 或在此直接写相对路径。
+################################################################################
+
+
+# ---------- 当前启用（按行驶方向分组）----------
+# 正向：端点按 0→1→2→3 自然衔接（末点≈下一段首点，间距约 0.1m）
+# 反向：文件内部点序与正向相反，应按 3→2→1→0 拼接才能首尾相接
+
+# 正向左车道 -> /planTrack（绿）
+#path:traj_files/0_1_Left.txt;traj_files/1_1_Left.txt;traj_files/2_1_Left.txt;traj_files/3_1_Left.txt;
+path:traj_files/1110line.txt;
+
+# 反向左车道（3→2→1→0）-> /planTrack_1（红）
+#path_1:traj_files/3_-1_Left.txt;traj_files/2_-1_Left.txt;traj_files/1_-1_Left.txt;traj_files/0_-1_Left.txt;
+
+# 正向右车道 -> /planTrack_2（绿）
+#path_2:traj_files/0_1_Right.txt;traj_files/1_1_Right.txt;traj_files/2_1_Right.txt;traj_files/3_1_Right.txt;
+
+# 反向右车道（3→2→1→0）-> /planTrack_3（红）
+#path_3:traj_files/3_-1_Right.txt;traj_files/2_-1_Right.txt;traj_files/1_-1_Right.txt;traj_files/0_-1_Right.txt;
+
+# 正向中心线 -> /planTrack_4（绿）
+#path_4:traj_files/0_1.txt;traj_files/1_1.txt;traj_files/2_1.txt;traj_files/3_1.txt;
+
+# 反向中心线（3→2→1→0）-> /planTrack_5（红）
+#path_5:traj_files/3_-1.txt;traj_files/2_-1.txt;traj_files/1_-1.txt;traj_files/0_-1.txt;
+
+# 装载区 -> /planTrack_6（GUI 红）
+path_6:traj_files/loadArea.txt;
+# 卸载区 -> /planTrack_7（GUI 绿）
+path_7:traj_files/unloadArea.txt;
+# 停车区-> /planTrack_8
+path_8:traj_files/parkingArea.txt;
+# 卸载外圈-> /planTrack_9
+#path_9:traj_files/unloadArea_outer.txt;
+

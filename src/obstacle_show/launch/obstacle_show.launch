@@ -1,0 +1,15 @@
+<launch>
+  <!-- RViz 障碍物显示节点：仅订阅 /global_obstacles 原始数据并显示，不做任何处理 -->
+  <node name="obstacle_show_node" pkg="obstacle_show" type="obstacle_show_node"
+        output="screen">
+
+    <!-- 订阅话题（默认 /global_obstacles） -->
+    <param name="obstacle_topic" value="/global_obstacles"/>
+    <!-- MarkerArray 发布话题（RViz 里 Add => By topic 选它） -->
+    <param name="marker_topic" value="/obstacle_show/markers"/>
+    <!-- 显示坐标系 -->
+    <param name="frame_id" value="map"/>
+    <!-- 自车 GPS 话题（UTM 东/北），用于障碍物(UTM)的距离参考点匹配 -->
+    <param name="gps_topic" value="/gps_data"/>
+  </node>
+</launch>

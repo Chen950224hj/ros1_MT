@@ -1,0 +1,5 @@
+<launch> 
+  <node name="compare" pkg="compare" type="compare" cwd = "node" output="screen" />
+
+</launch>
+

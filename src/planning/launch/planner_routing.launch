@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="is_planner"/>
+    <arg name="is_lateral_optimization"/>
+    <arg name="is_change_lane"/>
+
+    <param name="obstacle_test_path" value="$(find vehicle_plan)/obstacle_files"/>
+
+    <param name="yaml_path" value="$(find vehicle_plan)/config"/>
+
+    <param name="use_what_planner"  value="$(arg is_planner)"/>
+    <param name="change_lane"  value="$(arg is_change_lane)"/>
+    <param name="use_lateral_optimization"  value="$(arg is_lateral_optimization)"/>
+     <node pkg="vehicle_plan" type="vehicle_plan" name="vehicle_plan"  
+              output="screen"/>
+
+
+</launch> 
+
+
+     

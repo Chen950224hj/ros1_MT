@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="planner"  value="2"/>    
+    <param name="use_what_planner" value="$(arg planner)"/>
+    <arg name="use_lateral_optimization" default="true"/>    
+    <arg name="change_lane"  default="false"/>    
+
+    <include file="$(find vehicle_plan)/launch/planner_routing.launch" >
+        <arg name="is_planner" value="$(arg planner)" />
+        <arg name="is_lateral_optimization" value="$(arg use_lateral_optimization)" />
+        <arg name="is_change_lane" value="$(arg change_lane)" />
+    </include>
+
+</launch>

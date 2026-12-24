@@ -1,0 +1,13 @@
+Header header
+float64 Heading
+float64 Pitch
+float64 Roll
+float64 n
+float64 e
+float64 Altitude
+float64 vel
+int8 Status
+float64 acc_x
+float64 acc_y
+float64 acc_z
+int8 Alive_Mode

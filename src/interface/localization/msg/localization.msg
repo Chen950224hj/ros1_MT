@@ -1,0 +1,17 @@
+float64 timestamp
+float64 positionX
+float64 positionY
+float64 positionZ
+float64 velX
+float64 velY
+float64 velZ
+float64 accX
+float64 accY
+float64 accZ
+float64 heading
+float64 acc_vrf_X
+float64 acc_vrf_Y
+float64 acc_vrf_Z
+float64 angular_vel_vrf_X
+float64 angular_vel_vrf_Y
+float64 angular_vel_vrf_Z

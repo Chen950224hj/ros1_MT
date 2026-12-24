@@ -1,0 +1,141 @@
+rostopic pub -1 /brain_task mqtt/BrainTask "task_id: '1111'
+msg_id: '1111'
+state_type: 2
+load_status: 0
+auto_diving_detour_switch: 0
+auto_parking_detourswitch: 0
+per_switch: 0
+action_number: 2
+action_data:
+- id: 1
+  type: 2
+  sub_state_type: 1
+  region_id: 0
+  velocity_limit: 0.0
+  start_position_x: 0.0
+  start_position_y: 0.0
+  start_position_heading: 0.0
+  target_position_x: 0.0
+  target_position_y: 0.0
+  target_position_heading: 0.0
+  target_position_type: 0
+  target_area_name: ''
+  road_number: 1
+  road_code: ['0_-1']
+  road_code_return: ['3_-1']
+  road_vel_limit: [15]
+  road_code_str: ''
+  road_code_position_x: 0.0
+  road_code_position_y: 0.0
+  road_code_position_heading: 0.0
+  traj_file: ''
+  extra_commands: [1]
+  unload_spaces:
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}
+- id: 2
+  type: 1
+  sub_state_type: 7
+  region_id: 2
+  velocity_limit: 10.0
+  start_position_x: 0.0
+  start_position_y: 0.0
+  start_position_heading: 0.0
+  target_position_x: 395910.375
+  target_position_y: 3093392.5
+  target_position_heading: -173.192092
+  target_position_type: 0
+  target_area_name: ''
+  road_number: 0
+  road_code: []
+  road_code_return: []
+  road_vel_limit: []
+  road_code_str: ''
+  road_code_position_x: 0.0
+  road_code_position_y: 0.0
+  road_code_position_heading: 0.0
+  traj_file: ''
+  extra_commands: [1]
+  unload_spaces:
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}
+  - {x: 0.0, y: 0.0}"
+
+
+rostopic pub -1 /brain_task mqtt/BrainTask "task_id: '111'
+msg_id: '1111'
+state_type: 1
+load_status: 0
+auto_diving_detour_switch: 0
+auto_parking_detourswitch: 0
+per_switch: 0
+action_number: 1
+action_data:
+- id: 1
+  type: 2
+  sub_state_type: 1
+  region_id: 0
+  velocity_limit: 0.0
+  start_position_x: 0.0
+  start_position_y: 0.0
+  start_position_heading: 0.0
+  target_position_x: 0.0
+  target_position_y: 0.0
+  target_position_heading: 0.0
+  target_position_type: 0
+  target_area_name: ''
+  road_number: 1
+  road_code: ['2026111303']
+  road_code_return: ['1_1']
+  road_vel_limit: [10]
+  road_back_vel_limit: [10]
+  road_type: [1]
+  road_code_str: ''
+  road_code_position_x: 0.0
+  road_code_position_y: 0.0
+  road_code_position_heading: 0.0
+  traj_file: ''
+  extra_commands: [1]
+  unload_spaces:
+  - {x: 0.0, y: 0.0}" 
+
+
+rostopic pub -1 /brain_task mqtt/BrainTask "task_id: '111'
+msg_id: '1111'
+state_type: 2
+load_status: 0
+auto_diving_detour_switch: 0
+auto_parking_detourswitch: 0
+per_switch: 0
+action_number: 1
+action_data:
+- id: 1
+  type: 3
+  sub_state_type: 11
+  region_id: 0
+  velocity_limit: 0.0
+  start_position_x: 0.0
+  start_position_y: 0.0
+  start_position_heading: 0.0
+  target_position_x: 0.0
+  target_position_y: 0.0
+  target_position_heading: 0.0
+  target_position_type: 0
+  target_area_name: ''
+  road_number: 0
+  road_code: []
+  road_code_return: []
+  road_vel_limit: []
+  road_back_vel_limit: []
+  road_type: []
+  road_code_str: ''
+  road_code_position_x: 0.0
+  road_code_position_y: 0.0
+  road_code_position_heading: 0.0
+  traj_file: ''
+  extra_commands: []
+  unload_spaces:
+  - {x: 0.0, y: 0.0}" 

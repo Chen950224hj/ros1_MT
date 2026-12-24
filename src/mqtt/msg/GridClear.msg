@@ -1,0 +1,1 @@
+string truck_id

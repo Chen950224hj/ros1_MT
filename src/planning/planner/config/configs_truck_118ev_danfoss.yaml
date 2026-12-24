@@ -1,0 +1,390 @@
+#----------------------------------调整参数不编译----------------------------------------#
+
+# ---------------- 车型开关（矿卡 / 物流小车的差异只保留在这里）----------------
+# 加载哪个文件由 src/planning/config/planning.ini 的 [vehicle] type 决定；
+# 也可用环境变量 PLANNING_VEHICLE_TYPE=truck_118ev_danfoss 临时覆盖（便于同一台机器上做 A/B 回归）。
+# 本文件对应矿卡细分车型：118EV 丹福斯
+vehicle_type: truck_118ev_danfoss
+# 速度来源：gps = /gps_data 的 vel（m/s）；chassis = /chassis_state 的 ActualSpeed（km/h，代码内换算）
+speed_source: gps
+# 非空 → UpdateScenario 固定用该场景（矿卡留空 = 用决策下发的 path_type；物流小车填 "PARKING"）
+fixed_scenario: "PARKING"
+
+default_cruise_speed: 4.16
+default_init_speed: 0.3
+parking_forward_road_speed_limit_kmh: 30.0
+parking_reverse_road_speed_limit_kmh: 10.0
+dynamic_obs_predict_time: 4.0
+parking_speed_profile_a_max: 0.2                     # 泊车速度剖面最大加速度 (m/s^2)
+parking_speed_profile_decel_floor: 0.1                # 泊车速度剖面减速度下界（绝对值最小值）(m/s^2)
+parking_speed_profile_w: 0.3                        # 泊车速度剖面最大横摆角速度 (rad/s)
+speed_profile_curvature_r_min: 10.0                 # 曲率限速: 半径 ≤ 该值 → 限 v_min (m)
+speed_profile_curvature_r_max: 60.0                 # 曲率限速: 半径 ≥ 该值 → 不再曲率限速 (m)
+speed_profile_curvature_v_min_kmh: 5.0              # 曲率限速: 最小半径锚点处限速 (km/h)
+speed_profile_curvature_v_max_kmh: 10.0             # 曲率限速: 最大半径锚点处限速 (km/h)
+
+FLAGS_default_reference_line_width: 5.5
+meeting_left_width_buffer_m: 0.5                    # 会车左侧宽度安全缓冲 (m)
+FLAGS_default_reference_line_offset: 0.0
+FLAGS_vehicle_width:  4.5  
+FLAGS_vehicle_length: 10.435
+front_edge_to_center: 8.292
+back_edge_to_center: 2.143
+left_edge_to_center: 2.25
+right_edge_to_center: 2.25 
+
+#3.0新增参数
+truck_height: 3.0 
+#皮卡
+pickup_length: 2.5
+pickup_width: 2.5
+pickup_height: 1.5
+pickup_rear_to_back: 1.0
+pickup_rear_to_front: 1.0
+
+#挖机半径
+excavator_radius: 5
+
+wheel_base: 5.275
+             
+max_steer_angle: 0.5585  # 32°
+max_steer_angle_rate: 0.0349    #   8.55211
+steer_ratio: 1                  #   16
+max_abs_speed_when_stopped: 1.0
+
+
+# ----------------------------------- Lattice ------------------------------------#
+# cost
+FLAGS_trajectory_time_resolution: 0.1       #  Trajectory time resolution in planning
+FLAGS_weight_target_speed: 1.0              #  Weight of target speed cost
+FLAGS_weight_dist_travelled: 10.0           #  Weight of travelled distance cost
+FLAGS_longitudinal_jerk_lower_bound: -1.0   #  The lower bound of longitudinal jerk.
+FLAGS_longitudinal_jerk_upper_bound: 1.0   #  The upper bound of longitudinal jerk
+FLAGS_lon_collision_cost_std: 0.5           #  The standard deviation of longitudinal collision cost function
+FLAGS_lon_collision_yield_buffer: 1.0       #  Longitudinal collision buffer for yield
+FLAGS_lon_collision_overtake_buffer: 5.0    #  Longitudinal collision buffer for overtake
+FLAGS_lattice_stop_buffer: 0.1              #  The buffer before the stop s to check trajectories
+
+FLAGS_weight_lon_objective: 7.0   #  Weight of longitudinal travel cost
+FLAGS_weight_lon_jerk: 1.0      #  Weight of longitudinal jerk cost
+FLAGS_weight_lon_collision: 0.5   #  Weight of longitudinal collision cost
+FLAGS_weight_centripetal_acceleration: 2.0 #  Weight of centripetal acceleration
+FLAGS_weight_lat_offset: 2.0    #  Weight of lateral offset cost
+FLAGS_weight_lat_comfort: 2.0  #  Weight of lateral comfort cost
+
+FLAGS_speed_lon_decision_horizon: 100     # Longitudinal horizon for speed decision making (meter)
+FLAGS_trajectory_space_resolution: 0.4   # Trajectory space resolution in planning
+FLAGS_lat_offset_bound: 0.5              # The bound of lateral offset
+FLAGS_weight_opposite_side_offset: 10.0    # Weight of opposite side lateral offset cost
+FLAGS_weight_same_side_offset: 1.0       # Weight of same side lateral offset cost
+
+FLAGS_speed_lower_bound: -0.1                       # The lowest speed allowed
+FLAGS_speed_upper_bound: 10.0                     # The highest speed allowed  Lattice
+FLAGS_longitudinal_acceleration_lower_bound: -4.0   # The lowest longitudinal acceleration allowed
+FLAGS_longitudinal_acceleration_upper_bound: 0.7      # The highest longitudinal acceleration allowed
+FLAGS_comfort_acceleration_factor: 0.8          # Factor for comfort acceleration
+FLAGS_Max_curvature: 0.085                          
+FLAGS_kappa_bound: 0.1185 # tan(32°) / 5.275m
+FLAGS_dkappa_bound: 0.04
+FLAGS_lateral_acceleration_bound: 4.0 
+FLAGS_lateral_jerk_bound: 4.0
+FLAGS_trajectory_time_length: 8.0     
+FLAGS_polynomial_minimal_param: 0.1   # Minimal time parameter in polynomials
+FLAGS_num_velocity_sample: 6           # The number of velocity samples in end condition sampler
+FLAGS_min_velocity_sample_gap: 1.0     # Minimal sampling gap for velocity
+FLAGS_plan_mode: true
+FLAGS_cur_gear : true
+ # 二次规划参数
+# FLAGS_enable_osqp_debug: false 
+# FLAGS_weight_lateral_offset: 10.0  # "weight for lateral offset in lateral trajectory optimization"
+# FLAGS_weight_lateral_derivative: 500.0 
+# FLAGS_weight_lateral_second_order_derivative: 1000000.0 
+# FLAGS_lateral_third_order_derivative_max: 0.01
+# FLAGS_weight_lateral_obstacle_distance: 1.0  # "weight for lateral obstacle distance in lateral trajectory optimization"
+# FLAGS_default_delta_s_lateral_optimization: 1.0 
+# FLAGS_max_s_lateral_optimization: 60.0 
+# FLAGS_bound_buffer: 0.2
+# FLAGS_numerical_epsilon: 0.0000001         # 边界缓冲
+# FLAGS_nudge_buffer: 0.6                  # 微移缓冲
+# kSampleDistance: 0.25 
+# FLAGS_lon_collision_buffer: 6.0     # "The longitudinal buffer to keep distance to other vehicles"
+# FLAGS_lat_collision_buffer: 0.8           # 碰撞buffer 
+
+FLAGS_enable_osqp_debug: false 
+FLAGS_enable_detour: false
+FLAGS_weight_lateral_offset: 4000.0  # "weight for lateral offset in lateral trajectory optimization"
+FLAGS_weight_lateral_derivative: 4000.0 
+# FLAGS_weight_lateral_second_order_derivative: 60000000.0 
+FLAGS_weight_lateral_second_order_derivative: 60000000.0   
+
+FLAGS_lateral_third_order_derivative_max: 0.1
+FLAGS_weight_lateral_obstacle_distance: 1.0  # "weight for lateral obstacle distance in lateral trajectory optimization"
+FLAGS_default_delta_s_lateral_optimization: 1.0 
+FLAGS_max_s_lateral_optimization: 100.0 
+FLAGS_bound_buffer: 0.3
+FLAGS_numerical_epsilon: 0.0000001         # 横向优化的边界缓冲
+FLAGS_detour_epsilon: 0.0000001         # 横向优化的边界缓冲
+
+FLAGS_nudge_buffer: 1.5         # 用于二次规划横向优化的微移缓冲
+
+# ---------------- 绕障 / 强行超车 分模式参数 ----------------
+# 两类场景共用同一套绕障逻辑, 横向边界只差一个"额外安全距离":
+#   普通绕障: 障碍侧留 FLAGS_nudge_buffer (可贴近障碍物绕行);
+#   强行超车: 在此基础上再外扩 FLAGS_overtake_extra_clearance, 保证不停车通过时空间足够.
+FLAGS_overtake_extra_clearance: 0.5           # 超车在普通绕障基础上额外增加的横向安全距离(m)
+# 超车借道: 只允许从左侧借用一条车道, 右侧超车不借道(硬约束, 勿在代码里放开右侧).
+FLAGS_overtake_left_borrow_width: 7.5        # 左侧超车可额外借用的车道宽度(m), 0=不借道
+kSampleDistance: 0.25 
+FLAGS_lon_collision_buffer: 2.0     # "The longitudinal buffer to keep distance to other vehicles"
+FLAGS_lat_collision_buffer: 0.8           # Lattice采样规划的碰撞buffer 
+
+
+#  VehicleParam
+min_turn_radius: 12.0
+max_acceleration: 0.5                
+min_deceleration: -0.5                
+max_deceleration: -1.0                
+preferred_max_acceleration: 1.0      
+preferred_min_deceleration: -0.5      
+wheel_rolling_radius: 0.335 
+brake_deadzone: 14.5 
+throttle_deadzone: 15.4 
+
+FLAGS_default_lon_buffer: 5.0            # "Default longitudinal buffer to sample path-time points."
+FLAGS_time_min_density: 1.0               # "Minimal time density to search sample points."
+FLAGS_num_sample_follow_per_timestamp: 3  #  "The number of sample points for each timestamp to follow"
+FLAGS_follow_distance: 30.0                     # 无停障时回退的跟车净距离（m）
+FLAGS_follow_distance_hysteresis: 0.5           # 跟车退出回差：退出阈值=跟车距离+回差（m）
+follow_switch_enter_speed_mps: 1.2       # 跟车迟滞: 前车速度 ≥ 该值才从静止切入跟车 (m/s)
+follow_switch_exit_speed_mps: 0.5        # 跟车迟滞: 前车速度 < 该值才从跟车切回静止 (m/s)
+follow_window_back_dis: 1.5              # 跟车路径窗口: 与停点的安全距离 (m)
+follow_accel: 0.25                       # 跟车剖面最大加速度 (m/s^2, 0.1太慢易掉队, ≥0.5易顿挫)
+follow_min_decel: 0.35                    # 跟车减速下限 (m/s^2, 0.1太软易骑上停点)
+follow_stop_judge_relax_dis: 2.0          # 跟车同步时贴停点判定放宽/轨迹越停点延伸共用距离 (m)
+cruise_zero_stop_decel: 1.5               # 巡航≈0 缓停剖面的固定减速度 (m/s^2)
+FLAGS_goal_reached_threshold: 0.4               # 到达当前参考线终点判定阈值（m）；LaneFollow 与 DynamicTrafficRule 共用
+# 倒车挡墙过滤（临时方案）：感知新增挡墙识别+挡墙高度信息后由感知方案替代
+FLAGS_dump_line_filter_enable: true          # 排土线过滤总开关，false=关闭
+FLAGS_dump_line_filter_forward_dis: 2.5      # 过滤框沿终点切向越过终点延伸（m）；倒车时指向车尾/排土区一侧
+FLAGS_dump_line_filter_backward_dis: 0.5     # 过滤框沿终点切向反方向延伸（m）；倒车时指向车头/来路一侧
+FLAGS_dump_line_filter_half_width: 10.0      # 过滤框左右各延伸宽度（m）
+# UpdateLateralBoundsByObstacle_min_s：stop_s = start_s - (gap + edge_dis)
+# 按 行车/泊车(FLAGS_plan_mode) × 感知/MQTT × 静态/可能动态 分阈值
+# 注：*_dynamic_* 仅对应 type∉{0,8,9} 或 id 含 "d"/"mqtt" 的启发式分支，非严格动态障碍确认
+FLAGS_obstacle_stop_edge_dis: 0.5                      # 停点车体边缘补偿（m）
+obstacle_extend_time_mqtt_sec: 6.0            # mqtt 车辆障碍速度扫掠延长秒数 (越大越保守)
+obstacle_extend_time_perception_sec: 6.0      # 感知车辆类障碍速度扫掠延长秒数 (越大越保守)
+obstacle_clip_length_m: 1.0                   # 考虑范围内障碍物沿外接矩形长边的裁剪分辨率 (m)
+FLAGS_driving_perception_static_stop_gap: 30.0          # 行车-感知-静态(启发式)停点 gap（m）
+FLAGS_driving_perception_dynamic_stop_gap: 30.0         # 行车-感知-可能动态停点 gap（m）
+FLAGS_driving_mqtt_static_stop_gap: 10.0                # 行车-MQTT-静态(启发式)停点 gap（m）
+FLAGS_driving_mqtt_dynamic_stop_gap: 10.0               # 行车-MQTT-可能动态停点 gap（m）
+FLAGS_parking_perception_static_stop_gap: 30.0          # 泊车-感知-静态(启发式)停点 gap（m）
+FLAGS_parking_perception_dynamic_stop_gap: 30.0         # 泊车-感知-可能动态停点 gap（m）
+FLAGS_parking_mqtt_static_stop_gap: 30.0               # 泊车-MQTT-静态(启发式)停点 gap（m）
+FLAGS_parking_mqtt_dynamic_stop_gap: 30.0              # 泊车-MQTT-可能动态停点 gap（m）
+# 终点外障碍停距：start_s 越过参考线终点+车体轮廓距离（轮廓按档位取 front/back_edge）时按此分档
+FLAGS_end_outside_dynamic_stop_gap: 25.0            # 终点外-可能动态停距 gap（m）
+FLAGS_end_outside_static_stop_gap: 1.0             # 终点外-静态停距 gap（m）
+# 障碍停车跳变保护（三层）：
+#   1) StabilizeStopS：停点时间滤波（确认进入 / 丢检保持 / 变远限速释放）
+#   2) 走廊 exit_margin：已挡路同一 id 退出时放宽横向判定，抑边缘翻转
+#   3) Lattice obs_mode：enter_extra / exit_extra 不对称迟滞
+# 原则：变近可快采纳（安全）；变远与丢检需确认或限速，防误刹抖动
+FLAGS_obstacle_stop_hold_frames: 5                     # 丢检保持帧数（约 0.5s@10Hz）
+FLAGS_obstacle_stop_confirm_frames: 2                  # 新障碍进入确认帧数
+FLAGS_obstacle_stop_19_hold_sec: 7.0                   # 首次出现19后强制保持19+102的秒数
+FLAGS_obstacle_stop_max_release_step: 1.5              # 停点每周期最多放远（m）
+FLAGS_obstacle_stop_jump_near_thresh: 3.0              # 异常近跳阈值（m），仍优先采纳近停点
+FLAGS_obstacle_stop_corridor_exit_margin: 0.5          # 已挡路时走廊退出放宽（m）
+FLAGS_obstacle_stop_obs_mode_enter_extra: 2.5          # Lattice 进入：stop_s <= s_max + extra
+FLAGS_obstacle_stop_obs_mode_exit_extra: 8.0           # Lattice 退出：stop_s > s_max + extra
+# 泊车/拼接（robust 侧泊车特性：泊车不拼接 + 拼接起点偏离车体时兜底重算）
+FLAGS_parking_skip_stitching: 1                        # 1=泊车语义下跳过轨迹拼接(起点取车态)；0=旧行为
+FLAGS_parking_use_lattice: 0                           # 1=泊车模式仍跑完整 Lattice 采样/评价(加入线等场景)；0=只算停障前置信息
+FLAGS_stitch_max_vehicle_offset: 1.0                   # 拼接起点离车超过该距离(m)就从车态重算；0=关闭
+# 停点合理性（robust 侧停障特性：自车横向扫掠带 / 停点必须落在起点前方 / 车体投影内目标不判挡路）
+FLAGS_obstacle_stop_ego_lateral_margin: 0.2            # 自车横向扫掠带外扩（m）：障碍需与该带相交才判挡路
+FLAGS_obstacle_stop_behind_tolerance: 0.05             # 允许停点“落后”规划起点的容差（m），超过视为已通过
+FLAGS_obstacle_stop_skip_inside_body: 1                # 1=车体投影内目标（车下/自身反射）不算挡路；0=旧行为
+
+#  SQP solver
+FLAGS_enable_sqp_solver: true       #  "True to enable SQP solver."
+default_active_set_eps_num: -0.0000001   # "qpOases wrapper error control numerator"
+default_active_set_eps_den: 0.0000001    # "qpOases wrapper error control denominator"
+default_active_set_eps_iter_ref: 0.0000001                                            # "qpOases wrapper early termination tolerance for iterative refinement" #  NOLINT
+default_qp_smoothing_eps_num: -0.0000001   # "qpOases wrapper error control numerator"
+default_qp_smoothing_eps_den: 0.0000001    # "qpOases wrapper error control denominator"
+default_qp_smoothing_eps_iter_ref: 0.0000001                                                  # "qpOases wrapper early termination tolerance for iterative refinement"  #  NOLINT
+default_enable_active_set_debug_info: false   # "Enable print information"
+default_qp_iteration_num: 1000            # "Default qp oases iteration time"
+
+look_forward_time_sec: 8.0        #  "look forward time times adc speed to calculate this distance when creating reference line from routing"
+PathLength: 20.0                    
+step_length_max: 8.0              #  [default: 15.0] 
+step_length_min: 5.0              # [default: 8.0] 
+max_spline_length: 15.0           
+max_constraint_interval: 15.0       
+uturn_speed_limit: 1.5           
+planning_upper_speed_limit: 3.0   #  Maximum speed (m/s) in planning. 
+
+change_lane_speed_relax_percentage: 0.05   # "The percentage of change lane speed relaxation."
+reference_line_weight: 0.0              
+history_path_weight: 2.0                
+derivative_weight: 0.0
+first_spline_weight_factor: 10.0 
+second_derivative_weight: 0.0 
+third_derivative_weight: 100.0 
+lane_change_mid_l: 0.6 
+
+FLAGS_dl_bound: 2.0   # "The bound for derivative l in s-l coordinate system."
+spline_order: 6
+time_resolution: 0.1 
+num_output: 100   # 
+point_constraint_s_position: 110.0 
+cross_lane_lateral_extension: 1.2 
+
+#  DpStSpeedOptimizerConfig 和 STDrivableBoundary
+unit_t: 1.0 
+safe_distance: 0.2 
+total_path_length: 39   
+total_time: 7.0 
+dense_dimension_s: 40   
+dense_unit_s: 0.1         
+sparse_unit_s: 1.0        
+matrix_dimension_s: 20 
+matrix_dimension_t: 8.0 
+obstacle_weight: 1.0 
+default_obstacle_cost: 10000 
+spatial_potential_penalty: 100 
+reference_weight: 0.0 
+keep_clear_low_speed_penalty: 10.0 
+default_speed_cost: 100
+exceed_speed_penalty: 10 
+low_speed_penalty: 10.0 
+reference_speed_penalty: 10.0 
+accel_penalty: 1.0 
+decel_penalty: 1.0 
+positive_jerk_coeff: 1.0 
+negative_jerk_coeff: 1.0 
+
+FLAGS_use_st_drivable_boundary: false 
+FLAGS_enable_dp_reference_speed: true 
+FLAGS_use_navigation_mode: false 
+IsChangeLanePath: false       
+IsClearToChangeLane: false     
+sample_points_num_each_level: 9  # [default: 9] 
+navigator_sample_num_each_level: 7
+lateral_sample_offset: 0.5  # [default: 0.5] 
+lateral_adjust_coeff: 0.5   # [default: 0.5] 
+sidepass_distance: 2.8 
+
+#  Trajectory Cost Config
+eval_time_interval: 0.1           #  [default: 0.1] 
+path_resolution: 0.2              #  [default: 0.1] 
+obstacle_ignore_distance: 20.0    #  [default: 20.0] 
+obstacle_collision_distance: 0.2  #  [default: 0.2] 
+obstacle_risk_distance: 2.0       #  [default: 2.0] 
+obstacle_collision_cost: 1000.0      #  [default: 1e3] 
+path_l_cost: 600 
+path_dl_cost: 800
+path_ddl_cost: 5.0 
+path_end_l_cost: 100.0 
+path_l_cost_param_l0: 1.50 
+path_l_cost_param_b: 0.40 
+path_l_cost_param_k: 1.5 
+path_out_lane_cost: 100000000 
+FLAGS_prediction_total_time: 5.0  
+FLAGS_lateral_ignore_buffer: 0.8  
+FLAGS_slowdown_profile_deceleration: 0.1 
+FLAGS_trajectory_time_min_interval: 0.1 
+FLAGS_trajectory_time_max_interval: 0.2         # "(seconds) Trajectory time interval when publish. The is the max value."
+FLAGS_trajectory_time_high_density_period: 1.0  # (seconds) Keep high density in the next this amount of seconds.
+
+#  QP
+#  skip all path tasks and use trimmed previous path
+FLAGS_enable_skip_path_tasks: false 
+#  If using front axe center in path planning, the path can be more agile
+FLAGS_use_front_axe_center_in_path_planning: false 
+#  enable force_pull_over_open_space_parking_test
+FLAGS_enable_force_pull_over_open_space_parking_test: false 
+#  the default value for lateral derivative bound.
+FLAGS_lateral_derivative_bound_default: 2.0 
+path_reference_l_weight: 1.0  # [default: 0.0] 
+
+#  QpStSpeedConfig
+FLAGS_use_osqp_optimizer_for_qp_st: false 
+FLAGS_enable_follow_accel_constraint: true  #  "Enable follow acceleration constraint."
+number_of_discrete_graph_t: 4 
+accel_kernel_weight: 1000 
+jerk_kernel_weight: 10
+stop_weight: 0.2 
+cruise_weight: 0.3 
+follow_weight: 5.0 
+regularization_weight: 0.001 
+follow_drag_distance: 17.0 
+dp_st_reference_weight: 1000  
+init_jerk_kernel_weight: 50000.0 
+yield_weight: 100.0 
+yield_drag_distance: 20.0 
+number_of_evaluated_graph_t: 40 
+# StBoundaryConfig
+boundary_buffer: 0.3 
+high_speed_centric_acceleration_limit: 0.8 
+low_speed_centric_acceleration_limit: 1.2 
+high_speed_threshold: 1.5 
+low_speed_threshold: 0.5 
+minimal_kappa: 0.00001 
+point_extension: 1.0 
+lowest_speed: 0.5  
+num_points_to_avg_kappa: 2 
+static_obs_nudge_speed_ratio: 0.6 
+dynamic_obs_nudge_speed_ratio: 0.8 
+centri_jerk_speed_coeff: 1.0 
+FLAGS_enable_nudge_slowdown: true 
+
+# -----------------------------------PlannerOpenSpaceConfig----------------------------------- #
+max_forward_v: 2.7
+max_reverse_v: 1.38
+max_forward_acc: 2.0
+max_reverse_acc: 4.0
+max_acc_jerk: 0.5
+
+xy_grid_resolution: 0.2
+phi_grid_resolution: 0.2
+grid_a_star_xy_resolution: 0.2
+node_radius: 0.6  
+step_size: 0.5
+FLAGS_enable_parallel_hybrid_a: false  #"True to enable hybrid a* parallel implementation."
+next_node_num: 10
+delta_t: 0.1
+traj_forward_penalty: 1.0
+traj_back_penalty: 2.0
+traj_gear_switch_penalty: 10.0
+traj_steer_penalty: 0.0
+traj_steer_change_penalty: 0.0
+FLAGS_use_s_curve_speed_smooth: false #"Whether use s-curve (piecewise_jerk) for smoothing Hybrid Astar speed/acceleration."
+
+interpolated_delta_s: 0.1
+reanchoring_trails_num: 50
+reanchoring_pos_stddev: 0.25
+reanchoring_length_stddev: 1.0
+estimate_bound: false
+default_bound : 2.0
+vehicle_shortest_dimension: 1.04
+collision_decrease_ratio: 0.9
+
+#  piecewise_jerk_speed_optimizer_config
+acc_weight: 1.0 
+jerk_weight: 3.0 
+kappa_penalty_weight: 1000.0 
+ref_s_weight: 10.0 
+ref_v_weight: 10.0 
+fallback_total_time: 3.0 
+fallback_time_unit: 0.1 
+
+qp_delta_s: 1.0 
+min_look_ahead_time: 6.0 
+min_look_ahead_distance: 15.0 
+lateral_buffer: 0.2 
+path_output_resolution: 2.5

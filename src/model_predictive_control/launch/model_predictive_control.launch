@@ -1,0 +1,7 @@
+<launch>
+  <rosparam command="load" file="$(find model_predictive_control)/config/vehicle_params.yaml" />
+  <node pkg="model_predictive_control"
+        type="model_predictive_control"
+        name="model_predictive_control"
+        output="screen" />
+</launch>

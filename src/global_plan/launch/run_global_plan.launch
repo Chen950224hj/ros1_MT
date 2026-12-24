@@ -1,0 +1,37 @@
+<launch>
+    <arg name="fixed_frame" default="map"/>
+
+  <group ns ="global">
+    <node pkg="map_server" type="map_server" name="map_server" args="$(find global_plan)/maps/map_w2.yaml"/>
+  </group>
+
+    <node pkg="map_server" type="map_server" name="map_server" args="$(find global_plan)/maps/map_w2.yaml"/>
+
+  <group ns ="move">
+    <node pkg="map_server" type="map_server" name="map_server" args="$(find global_plan)/maps/map_w1.yaml"/>
+  </group>
+
+
+    <node pkg="global_plan" type="run_global_plan" name="run_global_plan" output="screen">
+        <param name="planner/steering_angle" value="16.0"/>
+        <param name="planner/steering_angle_discrete_num" value="1"/>
+        <param name="planner/wheel_base" value="4.725"/>
+        <param name="planner/segment_length" value="1.5"/>
+        <param name="planner/segment_length_discrete_num" value="8"/>
+        <param name="planner/steering_penalty" value="1.0"/>
+        <param name="planner/reversing_penalty" value="1.0"/>
+        <param name="planner/steering_change_penalty" value="5.0"/>
+        <param name="planner/shot_distance" value="45.0"/>
+    </node>
+
+</launch>
+
+
+
+    <!--static_transform_publisher x y z yaw pitch roll frame_id child_frame_id period_in_ms      <node pkg="tf" type="static_transform_publisher" name="link1_broadcaster"
+          args="0 0 0 0 0 0 world map 100 4.725  5.175 	<node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+  	  	<rosparam file="$(find global_plan)/config/diff_drive/costmap_common_params.yaml" command="load" ns="global_costmap" />
+  	 	<rosparam file="$(find global_plan)/config/diff_drive/costmap_common_params.yaml" command="load" ns="local_costmap" />
+  		<rosparam file="$(find global_plan)/config/diff_drive/local_costmap_params.yaml" command="load" />
+  		<rosparam file="$(find global_plan)/config/diff_drive/global_costmap_params.yaml" command="load" />
+	</node>"/>-->

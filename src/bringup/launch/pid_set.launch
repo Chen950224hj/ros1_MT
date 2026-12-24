@@ -1,0 +1,5 @@
+<launch>
+    <node name="digger_pid_set_node" pkg="digger_bringup" type="pid_set" output="screen">
+		<param name="com_port" value="/dev/ttyUSB1"/>
+    </node>
+</launch>

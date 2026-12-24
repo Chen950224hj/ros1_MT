@@ -1,0 +1,3 @@
+param_1: "truck-01"    #除自车外，按从小到大顺序标号，如自车是2车，则 "Truck-01" "Truck-03" "Truck-05"进行标号
+param_2: "truck-02"
+param_3: "truck-04"

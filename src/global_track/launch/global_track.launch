@@ -1,0 +1,22 @@
+<launch>
+  <!-- 跟踪节点:
+       跟踪在车辆坐标系下进行, 主话题 /tracked_obstacles 始终发车辆系结果;
+       仅当 GPS 有效时, 副话题 /global_tracked_obstacles_map 才发 map 系结果。 -->
+  <arg name="input_topic"       default="/vehicle_obstacles" />
+  <arg name="gps_topic"         default="/gps_data" />
+  <arg name="output_topic"      default="/global_tracked_obstacles" />
+  <arg name="output_map_topic"  default="/global_obstacles" />
+
+  <node pkg="global_track" type="global_track_node" name="global_track" output="screen">
+    <param name="input_topic"       value="$(arg input_topic)" />
+    <param name="gps_topic"         value="$(arg gps_topic)" />
+    <param name="output_topic"      value="$(arg output_topic)" />
+    <param name="output_map_topic"  value="$(arg output_map_topic)" />
+    <rosparam command="load" file="$(find global_track)/config/global_track.yaml" />
+  </node>
+
+  <!-- RViz 可视化: 固定 frame = truck_1/base_link, 显示车辆系下的跟踪 marker -->
+  <!--node pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find global_track)/config/global_track.rviz"
+        output="screen" /-->
+</launch>

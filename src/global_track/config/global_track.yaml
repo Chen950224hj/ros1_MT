@@ -1,0 +1,89 @@
+# global_track 节点参数
+# 输入: 已转到全局(map)系的障碍物话题;输出: 带稳定航迹 id 的跟踪结果
+#input_topic      : /global_obstacles
+#output_topic     : /global_tracked_obstacles
+# RViz 可视化(框/ID/速度箭头),关闭则只发跟踪结果
+marker_topic     : /global_tracked_obstacles_makers
+publish_markers  : true
+
+# 航迹管理
+confirm_frames   : 3      # 连续命中帧数确认 (启用 M/N 时作为 IMM 内部确认帧数)
+max_miss_frames  : 2      # 连续丢失帧数删除 (丢失期间仍输出滑行预测)
+use_mn           : false   # true=N 帧窗口内命中 M 帧即确认
+mn_m             : 3      # 窗口内命中 M 帧
+mn_n             : 5      # 滑窗长度 N
+
+# 语义类型平滑(指数衰减投票), (0,1) 越大越稳定
+type_decay       : 0.8
+
+# 数据关联方式: false=PDA/JPDA 软关联, true=匈牙利一对一硬关联
+use_hungarian    : true
+
+# 输入看门狗:超过该时长没有新的全局目标消息,则沿输入时间轴（帧间隔）继续预测,
+# 让航迹按丢失策略消亡并保持输出连续(<=0 关闭)
+input_timeout    : 1.0
+
+# footprint 轮廓平滑 (空间去噪 + 时间 EMA):
+# fp_smooth_enabled : 总开关,关闭则原样透传原始 LiDAR polygon
+# fp_alpha          : 时间 EMA 新观测权重 (0~1, 越小越稳但响应越慢)
+# fp_dp_tolerance   : Douglas-Peucker 去噪阈值 (m, 去掉 LiDAR 扫描线锯齿)
+# fp_resample_n     : 重采样点数 (固定输出长度, 下游使用方便)
+# fp_rect_angle_tol : 矩形判定内角容差 (度,偏离 90° 的最大允许值,越大越容易判成矩形)
+# fp_rect_side_tol  : 矩形判定对边长度相对偏差容差 (相对较短边比例,越大越宽松)
+fp_smooth_enabled : true
+fp_alpha          : 0.3
+fp_dp_tolerance   : 0.15
+fp_resample_n     : 16
+fp_rect_angle_tol : 25.0
+fp_rect_side_tol  : 0.15
+
+# 尺寸/朝向时间平滑 (EMA)
+# shape_smooth_enabled : 是否对 shape.dimensions / yaw 做时间平滑
+# shape_alpha          : 新观测权重 (0~1, 越小越稳)
+shape_smooth_enabled : true
+shape_alpha          : 0.3
+
+# 坐标系名称
+map_frame        : map
+body_frame       : truck_1/base_link
+
+# ================= IMM-UKF-JPDA 核心算法参数 =================
+# JPDA 波门卡方门限 (2 自由度 99% ≈ 9.21/9.22) 与检测/门概率
+ukf_gamma        : 9.22
+ukf_pd           : 0.9
+ukf_pg           : 0.99
+
+# 包围盒关联
+bbox_distance_thres  : 5.0    # 航迹与包围盒中心最大关联距离 (m)
+bbox_lifetime_thres  : 3      # 启用包围盒关联的最小存活帧数
+bb_yaw_change_thres  : 0.2    # 包围盒朝向变化阈值 (rad)
+bb_area_change_thres : 0.5    # 包围盒面积变化阈值
+
+# UKF 过程噪声: 加速度标准差
+ukf_std_a_cv     : 2.0
+ukf_std_a_ctrv   : 2.0
+ukf_std_a_rm     : 3.0
+# UKF 过程噪声: 偏航角加速度标准差
+ukf_std_yawdd_cv   : 2.0
+ukf_std_yawdd_ctrv : 2.0
+ukf_std_yawdd_rm   : 3.0
+# UKF 激光位置量测噪声 (m)
+ukf_std_laspx    : 0.15
+ukf_std_laspy    : 0.15
+
+# 速度可信区间 (m/s): 区间外不喂入速度量测更新
+vel_min          : 0.2
+vel_max          : 40.0
+
+# 静/动分类阈值
+static_early_dist   : 1.0    # 提前静态启发距离 (跳过速度更新)
+static_fast_dist    : 0.5    # 快速路径: v≈0 + 位置稳定
+static_slow_dist    : 1.0    # 慢速路径: RM 主导 + 位置稳定
+static_unlock_vel   : 0.25   # 静态解锁速度阈值 (m/s)
+static_unlock_dist  : 1.0    # 静态解锁离原点距离 (m)
+static_p_var        : 0.5    # 判静态时收紧的方差
+
+# 航迹失效保护 (协方差/新息行列式上限, 防止 UKF 发散)
+ukf_max_p_det    : 10.0      # P_merge 行列式上限
+ukf_max_p_vv     : 1000.0    # P(4,4) (yaw_rate 方差) 上限
+ukf_max_s_det    : 10.0      # 预门限 S 行列式上限

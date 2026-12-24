@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>global_track</name>
+  <version>0.1.0</version>
+  <description>独立全局坐标系目标跟踪节点: 订阅已转到 map 系的障碍物话题,
+    运行 IMM-UKF-JPDA 跟踪 + 航迹管理 + 语义类型平滑, 输出稳定航迹。</description>
+  <maintainer email="zlzk@todo.todo">zlzk</maintainer>
+  <license>Apache 2.0</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>roscpp</depend>
+  <depend>object_msgs</depend>
+  <depend>obstacle_msg</depend>
+  <depend>gpscom</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf</depend>
+
+  <build_depend>eigen</build_depend>
+  <build_depend>libpcl-all-dev</build_depend>
+  <exec_depend>eigen</exec_depend>
+  <exec_depend>libpcl-all-dev</exec_depend>
+
+  <export>
+  </export>
+</package>

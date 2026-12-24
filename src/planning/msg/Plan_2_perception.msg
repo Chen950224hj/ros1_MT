@@ -1,0 +1,2 @@
+float64 min_obstacle_s
+float64 obstacle_type

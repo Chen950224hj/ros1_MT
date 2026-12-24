@@ -1,0 +1,37 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/nvidia/work/Mining_truck_ws/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/ars_308b-master/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/ars_308l-master/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/ars_308r-master/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/ars_40X-master/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/behavior/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/cansensor/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/global_plan/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/gui/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/map/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/mqtt/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/prediction/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/radar408_process/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/rspoint2pcl/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/socket_can-master/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/socket_udp/include/**",
+        "/home/nvidia/work/Mining_truck_ws/src/vehicle_plan/auto_plan/src/vehicle_plan/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-arm64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

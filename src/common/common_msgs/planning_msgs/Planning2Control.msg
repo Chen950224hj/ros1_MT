@@ -1,0 +1,19 @@
+std_msgs/Header header                                  
+float64 x                                               #目标x坐标
+float64 y                                               #目标y坐标
+float64 v                                               #目标速度
+float64 yaw                                             #目标航向
+float64 angle                                           #目标方向盘转角
+int32 present_index                                     #当前序号
+int32 plan_mode                                         #1为栅格2为路网3为轨迹文件100为障碍物停车101为故障停车102紧急停车
+int32 path_point_num                                    #路点总数
+int32 current_path_num                                  #当前轨迹序号
+int32 total_path_num                                    #当前路段总轨迹数量
+float64 max_a                                           #当前路段最大加速度
+float64 min_a                                           #当前路段最小加速度
+float64 max_v                                           #当前路段最大速度
+float64 min_v                                           #当前路段最小速度
+float64 ped_a                                           #停障减速度
+float64 latError_dis                                    #横向位置误差
+bool replan_required                                    #重规划请求
+TrajectoryPoint[] trajectory_points                     #待行驶路径

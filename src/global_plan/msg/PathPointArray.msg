@@ -1,0 +1,2 @@
+ # PathPointArray.msg
+ PathPoint[] points

@@ -1,0 +1,25 @@
+<launch>
+  <arg
+    name="model" />
+  <arg name="use_gui" default="false" />
+
+  <group ns ="digger550">
+  <param
+    name="robot_description"
+    command = "$(find xacro)/xacro
+    $(find digger550_tooth_urdf)/urdf/digger550_tooth_urdf.urdf ns:=digger550"/>
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="$(arg use_gui)"/>
+    <rosparam param="source_list">[/digger550/joint_states]</rosparam>
+  </node>
+  <node
+    name="robot_state_publisher"
+    pkg="robot_state_publisher"
+    type="robot_state_publisher" >
+  <param name="tf_prefix" value="digger550" />
+  </node>
+  </group>
+
+
+
+</launch>

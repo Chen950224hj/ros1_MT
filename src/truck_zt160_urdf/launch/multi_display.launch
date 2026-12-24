@@ -1,0 +1,96 @@
+<launch>
+  <arg
+    name="model" />
+  <arg name="use_gui" default="false" />
+
+  <node pkg="tf2_ros"
+        type="static_transform_publisher"
+        name="truck1_base_link_to_rslidar"
+        args="7.668 0.048 1.87 0.0001396 0.32 0.00174 truck_1/base_link rslidar" />
+
+  <group ns ="truck_5">
+  <param
+    name="robot_description"
+    command = "$(find xacro)/xacro
+    $(find truck_zt160_urdf)/urdf/truck_zt160_urdf.urdf ns:=truck_5"/>
+   <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="$(arg use_gui)"/>
+    <rosparam param="source_list">[/truck/joint_states]</rosparam>
+  </node>
+  <node
+    name="robot_state_publisher"
+    pkg="robot_state_publisher"
+    type="robot_state_publisher" >
+  <param name="tf_prefix" value="truck_5" />
+  </node>
+  </group>
+
+  <group ns ="truck_1">
+  <param
+    name="robot_description"
+    command = "$(find xacro)/xacro
+    $(find truck_zt160_urdf)/urdf/truck_zt160_urdf.urdf ns:=truck_1"/>
+   <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="$(arg use_gui)"/>
+    <rosparam param="source_list">[/truck/joint_states]</rosparam>
+  </node>
+  <node
+    name="robot_state_publisher"
+    pkg="robot_state_publisher"
+    type="robot_state_publisher" >
+  <param name="tf_prefix" value="truck_1" />
+  </node>
+  </group>
+
+    <group ns ="truck_2">
+    <param
+      name="robot_description"
+      command = "$(find xacro)/xacro
+      $(find truck_zt160_urdf)/urdf/truck_zt160_urdf.urdf ns:=truck_2"/>
+     <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+      <param name="use_gui" value="$(arg use_gui)"/>
+      <rosparam param="source_list">[/truck/joint_states]</rosparam>
+    </node>
+    <node
+      name="robot_state_publisher"
+      pkg="robot_state_publisher"
+      type="robot_state_publisher" >
+    <param name="tf_prefix" value="truck_2" />
+    </node>
+    </group>
+
+    <group ns ="truck_3">
+    <param
+      name="robot_description"
+      command = "$(find xacro)/xacro
+      $(find truck_zt160_urdf)/urdf/truck_zt160_urdf.urdf ns:=truck_3"/>
+     <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+      <param name="use_gui" value="$(arg use_gui)"/>
+      <rosparam param="source_list">[/truck/joint_states]</rosparam>
+    </node>
+    <node
+      name="robot_state_publisher"
+      pkg="robot_state_publisher"
+      type="robot_state_publisher" >
+    <param name="tf_prefix" value="truck_3" />
+    </node>
+    </group>
+    
+    <group ns ="truck_4">
+    <param
+      name="robot_description"
+      command = "$(find xacro)/xacro
+      $(find truck_zt160_urdf)/urdf/truck_zt160_urdf.urdf ns:=truck_4"/>
+     <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+      <param name="use_gui" value="$(arg use_gui)"/>
+      <rosparam param="source_list">[/truck/joint_states]</rosparam>
+    </node>
+    <node
+      name="robot_state_publisher"
+      pkg="robot_state_publisher"
+      type="robot_state_publisher" >
+    <param name="tf_prefix" value="truck_4" />
+    </node>
+    </group>
+
+</launch>

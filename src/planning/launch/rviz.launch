@@ -1,0 +1,6 @@
+<launch>
+<node pkg="rviz" type="rviz" name="rviz" args="-d $(find vehicle_plan)/config/planning_demo.rviz"/>
+<!-- 车辆仿真 -->
+    <!-- rviz       -->
+
+</launch>

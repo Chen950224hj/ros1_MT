@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-1-g15f4949  Build Version: 1.6.7594.29634
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="truck_zt160_urdf">
+    <link
+    name="base_footprint">
+  <visual>
+    <geometry>
+      <sphere radius="0.1"/>
+    </geometry>
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+  </visual>
+</link>
+  
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="5.0108 0.14307 2.0755"
+        rpy="0 0 0" />
+      <mass
+        value="35996" />
+      <inertia
+        ixx="15372"
+        ixy="-44.234"
+        ixz="395.26"
+        iyy="16218"
+        iyz="7.8898"
+        izz="23550" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="-1.5708 0 0" />
+      <geometry>
+        <mesh
+          filename="../meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.48 0.48 0.48 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="../meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Link1">
+    <inertial>
+      <origin
+        xyz="5.0203 1.4733 0.015947"
+        rpy="0 0 0" />
+      <mass
+        value="28529" />
+      <inertia
+        ixx="48822"
+        ixy="-7381.7"
+        ixz="86.806"
+        iyy="70214"
+        iyz="87.443"
+        izz="40884" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="-1.5708 0 0" />
+      <geometry>
+        <mesh
+          filename="../meshes/Link1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.28 0.28 0.28 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="../meshes/Link1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_footprint"/>
+    <child link="base_link" />
+  </joint>
+  <joint
+    name="joint1"
+    type="revolute">
+    <origin
+      xyz="-1.7693 0.069973 2.1513"
+      rpy="1.5708 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link1" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="0"
+      upper="0"
+      effort="0"
+      velocity="0" />
+  </joint>
+</robot>
