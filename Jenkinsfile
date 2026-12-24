@@ -11,6 +11,7 @@ pipeline {
 
         stage('Build catkin_make') {
             steps {
+                sh 'source /opt/ros/noetic/setup.bash'
                 sh 'catkin_make'
             }
         }
