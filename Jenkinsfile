@@ -16,7 +16,7 @@ pipeline {
                 cd /home/puppy/MT_ws
                 sudo rm -rf devel/ build/
                 mkdir -p devel/include
-                sudo cp -ar /mnt/hgfs/Share/vehicle_plan/ devel/include/
+                sudo cp -a /mnt/hgfs/Share/vehicle_plan/vehicle_plan devel/include/
                 source /opt/ros/noetic/setup.bash
                 catkin_make
                 '
