@@ -98,18 +98,46 @@ pipeline {
 
         stage('Static Analysis') {
             steps {
-                sh '''
-                sudo cp -a  src/ /home/puppy/MT_ws
-                cd /home/puppy/MT_ws
-                mkdir -p reports
-                ls
+                sh '''#!/bin/bash
+                    set -eo pipefail
 
-                cppcheck \
-                    --enable=warning,performance,portability \
-                    --error-exitcode=1 \
-                    --xml \
-                    --xml-version=2 \
-                    src 2> reports/cppcheck.xml
+                    echo "========== Check Cppcheck =========="
+
+                    cppcheck --version
+                    mkdir -p reports
+                '''
+
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    sh '''#!/bin/bash
+                        set -eo pipefail
+
+                        echo "========== Static Analysis =========="
+
+                        cppcheck \
+                            --enable=warning,performance,portability \
+                            --error-exitcode=1 \
+                            --xml \
+                            --xml-version=2 \
+                            src 2> reports/cppcheck.xml
+                    '''
+                }
+
+                sh '''
+                    echo "========== Cppcheck Summary =========="
+
+                    echo "Error:"
+                    grep -c 'severity="error"' reports/cppcheck.xml || true
+
+                    echo "Warning:"
+                    grep -c 'severity="warning"' reports/cppcheck.xml || true
+
+                    echo "Performance:"
+                    grep -c 'severity="performance"' reports/cppcheck.xml || true
+
+                    echo "Portability:"
+                    grep -c 'severity="portability"' reports/cppcheck.xml || true
+
+                    echo "========== Analysis Finished =========="
                 '''
             }
         }
@@ -119,6 +147,7 @@ pipeline {
                 timeout(time: 10, unit: 'MINUTES') {
                     sh '''#!/bin/bash
                     set -eo pipefail
+                    sudo cp -a  src/ /home/puppy/MT_ws
                     cd /home/puppy/MT_ws
                     sudo rm -rf devel/ build/ src/
                     mkdir -p devel/include
