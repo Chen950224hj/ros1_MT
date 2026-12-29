@@ -34,7 +34,7 @@ pipeline {
                 sh '''#!/bin/bash
                 git submodule update --init --recursive
                 git rev-parse HEAD
-                git submodule status --recursive
+                // git submodule status --recursive
                 test -f src/bringup/package.xml
                 test -f src/decision/package.xml
                 '''
@@ -47,7 +47,8 @@ pipeline {
                 set -eo pipefail
 
                 source /opt/ros/noetic/setup.bash
-
+                rosdep init
+                rosdep update
                 rosdep check --from-paths src --ignore-src
                 '''
             }
