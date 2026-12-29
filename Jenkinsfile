@@ -149,6 +149,7 @@ pipeline {
                     set -eo pipefail
                     sudo cp -a  src/ /home/puppy/MT_ws
                     sudo chmod -R 777 src/
+                    ls -l
                     cd /home/puppy/MT_ws
                     sudo rm -rf devel/ build/ src/
                     mkdir -p devel/include
