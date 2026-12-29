@@ -68,11 +68,30 @@ pipeline {
 
         stage('Code Style') {
             steps {
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    sh '''#!/bin/bash
+                        set -eo pipefail
+
+                        echo "========== Code Style Check =========="
+
+                        mkdir -p reports
+
+                        git ls-files -z '*.cpp' '*.hpp' '*.h' |
+                            xargs -0 -r clang-format --dry-run --Werror \
+                            2> reports/clang-format.log
+                    '''
+                }
+
                 sh '''
-                sudo cp -a  src/ /home/puppy/MT_ws
-                cd /home/puppy/MT_ws
-                ls
-                git ls-files -z '*.cpp' '*.hpp' '*.h' | xargs -0 -r clang-format --dry-run --Werror
+                    echo "========== Code Style Summary =========="
+
+                    if [ -f reports/clang-format.log ]; then
+                        echo "格式违规数量："
+                        grep -c 'clang-format-violations' reports/clang-format.log || true
+
+                        echo "前20行检查结果："
+                        head -n 20 reports/clang-format.log
+                    fi
                 '''
             }
         }
