@@ -61,6 +61,7 @@ pipeline {
             steps {
                 sh '''
                 cd /home/puppy/MT_ws
+                ls
                 git ls-files -z '*.cpp' '*.hpp' '*.h' | xargs -0 -r clang-format --dry-run --Werror
                 '''
             }
