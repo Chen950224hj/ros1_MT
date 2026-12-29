@@ -44,17 +44,39 @@ pipeline {
 
         stage('Dependency Check') {
             steps {
-                sh '''#!/bin/bash
-                set -eo pipefail
+                sh '''
+                    set -euxo pipefail
 
-                sudo cp -a  src/ /home/puppy/MT_ws'''
+                    echo "========== Copy Source =========="
+                    sudo cp -a src/ /home/puppy/MT_ws
+                '''
+
                 dir('/home/puppy/MT_ws') {
                     sh '''#!/bin/bash
-                    source /opt/ros/noetic/setup.bash
-                    rosdep init
-                    rosdep update
-                    rosdep check --from-paths src --ignore-src
-                    '''}
+                        set -euxo pipefail
+
+                        echo "========== Current User =========="
+                        whoami
+
+                        echo "========== Current Directory =========="
+                        pwd
+
+                        echo "========== Check ROS =========="
+                        source /opt/ros/noetic/setup.bash
+                        echo "ROS_DISTRO=$ROS_DISTRO"
+
+                        echo "========== rosdep init =========="
+                        rosdep init
+
+                        echo "========== rosdep update =========="
+                        rosdep update
+
+                        echo "========== rosdep check =========="
+                        rosdep check --from-paths src --ignore-src
+
+                        echo "========== Dependency Check Passed =========="
+                    '''
+                }
             }
         }
 
