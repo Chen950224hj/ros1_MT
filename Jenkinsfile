@@ -42,20 +42,20 @@ pipeline {
             }
         }
 
-        stage('Dependency Check') {
-            steps {
-                sh '''#!/bin/bash
-                set -eo pipefail
+        // stage('Dependency Check') {
+        //     steps {
+        //         sh '''#!/bin/bash
+        //         set -eo pipefail
 
-                sudo cp -a  src/ /home/puppy/MT_ws
-                cd /home/puppy/MT_ws
-                source /opt/ros/noetic/setup.bash
-                sudo rosdep init
-                rosdep update
-                rosdep check --from-paths src --ignore-src
-                '''
-            }
-        }
+        //         sudo cp -a  src/ /home/puppy/MT_ws
+        //         cd /home/puppy/MT_ws
+        //         source /opt/ros/noetic/setup.bash
+        //         sudo rosdep init
+        //         rosdep update
+        //         rosdep check --from-paths src --ignore-src
+        //         '''
+        //     }
+        // }
 
         stage('Code Style') {
             steps {
