@@ -101,6 +101,7 @@ pipeline {
                 sh '''
                 cd /home/puppy/MT_ws
                 mkdir -p reports
+                sudo cp -a  src/ /home/puppy/MT_ws
                 ls
 
                 cppcheck \
