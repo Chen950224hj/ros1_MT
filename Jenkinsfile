@@ -37,6 +37,7 @@ pipeline {
                 // git submodule status --recursive
                 test -f src/bringup/package.xml
                 test -f src/decision/package.xml
+
                 '''
             }
         }
@@ -46,35 +47,38 @@ pipeline {
                 sh '''#!/bin/bash
                 set -eo pipefail
 
-                source /opt/ros/noetic/setup.bash
-                rosdep init
-                rosdep update
-                rosdep check --from-paths src --ignore-src
-                '''
+                sudo cp -a  src/ /home/puppy/MT_ws'''
+                dir('/home/puppy/MT_ws') {
+                    sh '''#!/bin/bash
+                    source /opt/ros/noetic/setup.bash
+                    rosdep init
+                    rosdep update
+                    rosdep check --from-paths src --ignore-src
+                    '''}
             }
         }
 
         stage('Code Style') {
             steps {
-                sh '''
-                git ls-files -z '*.cpp' '*.hpp' '*.h' |
-                    xargs -0 -r clang-format --dry-run --Werror
-                '''
+                dir('/home/puppy/MT_ws') {sh '''
+                    git ls-files -z '*.cpp' '*.hpp' '*.h' |
+                        xargs -0 -r clang-format --dry-run --Werror
+                    '''}
             }
         }
 
         stage('Static Analysis') {
             steps {
-                sh '''
-                mkdir -p reports
+                dir('/home/puppy/MT_ws') {sh '''
+                    mkdir -p reports
 
-                cppcheck \
-                    --enable=warning,performance,portability \
-                    --error-exitcode=1 \
-                    --xml \
-                    --xml-version=2 \
-                    src 2> reports/cppcheck.xml
-                '''
+                    cppcheck \
+                        --enable=warning,performance,portability \
+                        --error-exitcode=1 \
+                        --xml \
+                        --xml-version=2 \
+                        src 2> reports/cppcheck.xml
+                    '''}
             }
         }
 
