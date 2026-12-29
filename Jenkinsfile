@@ -101,6 +101,7 @@ pipeline {
                 sh '''
                 cd /home/puppy/MT_ws
                 mkdir -p reports
+                ls
 
                 cppcheck \
                     --enable=warning,performance,portability \
