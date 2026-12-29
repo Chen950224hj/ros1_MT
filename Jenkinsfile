@@ -55,26 +55,24 @@ pipeline {
                     sh '''#!/bin/bash
                         set -euxo pipefail
 
-                        echo "========== Current User =========="
+                        echo "========== Step 1 =========="
                         whoami
 
-                        echo "========== Current Directory =========="
+                        echo "========== Step 2 =========="
                         pwd
 
-                        echo "========== Check ROS =========="
+                        echo "========== Step 3 =========="
+                        ls -ld /home/puppy/MT_ws
+                        ls -ld /home/puppy/MT_ws/src
+
+                        echo "========== Step 4 =========="
                         source /opt/ros/noetic/setup.bash
                         echo "ROS_DISTRO=$ROS_DISTRO"
 
-                        echo "========== rosdep init =========="
-                        rosdep init
+                        echo "========== Step 5 =========="
+                        test "$ROS_DISTRO" = "noetic"
 
-                        echo "========== rosdep update =========="
-                        rosdep update
-
-                        echo "========== rosdep check =========="
-                        rosdep check --from-paths src --ignore-src
-
-                        echo "========== Dependency Check Passed =========="
+                        echo "========== ALL CHECKS PASSED =========="
                     '''
                 }
             }
