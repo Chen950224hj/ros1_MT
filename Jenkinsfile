@@ -44,7 +44,7 @@ pipeline {
 
         stage('Dependency Check') {
             steps {
-                sh '''
+                sh '''#!/bin/bash
                     set -euxo pipefail
 
                     echo "========== Copy Source =========="
