@@ -69,6 +69,7 @@ pipeline {
         stage('Code Style') {
             steps {
                 sh '''
+                sudo cp -a  src/ /home/puppy/MT_ws
                 cd /home/puppy/MT_ws
                 ls
                 git ls-files -z '*.cpp' '*.hpp' '*.h' | xargs -0 -r clang-format --dry-run --Werror
