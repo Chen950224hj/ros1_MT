@@ -1,32 +1,32 @@
 pipeline {
     agent any
 
-    stage('Environment Check') {
-        steps {
-            sh '''#!/bin/bash
-            set -eo pipefail
-
-            source /opt/ros/noetic/setup.bash
-
-            cat /etc/os-release
-            rosversion -d
-            gcc --version
-            g++ --version
-            cmake --version
-            python3 --version
-
-            command -v catkin_make
-
-            nproc
-            free -h
-            df -h .
-
-            test "$ROS_DISTRO" = "noetic"
-            '''
-        }
-    }
-
     stages {
+        stage('Environment Check') {
+            steps {
+                sh '''#!/bin/bash
+                set -eo pipefail
+
+                source /opt/ros/noetic/setup.bash
+
+                cat /etc/os-release
+                rosversion -d
+                gcc --version
+                g++ --version
+                cmake --version
+                python3 --version
+
+                command -v catkin_make
+
+                nproc
+                free -h
+                df -h .
+
+                test "$ROS_DISTRO" = "noetic"
+                '''
+            }
+        }
+
         stage('Checkout') {
             steps {
                 deleteDir()
