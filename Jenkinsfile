@@ -53,10 +53,10 @@ pipeline {
 
                 dir('/home/puppy/MT_ws') {
                     sh '''#!/bin/bash
-                echo "HELLO JENKINS"
-                whoami
-                pwd
-                '''
+                    echo "HELLO JENKINS"
+                    whoami
+                    pwd
+                    '''
                 }
             }
         }
