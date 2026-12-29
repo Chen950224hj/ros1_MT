@@ -1,26 +1,103 @@
 pipeline {
     agent any
 
+    stage('Environment Check') {
+        steps {
+            sh '''#!/bin/bash
+            set -eo pipefail
+
+            source /opt/ros/noetic/setup.bash
+
+            cat /etc/os-release
+            rosversion -d
+            gcc --version
+            g++ --version
+            cmake --version
+            python3 --version
+
+            command -v catkin_make
+
+            nproc
+            free -h
+            df -h .
+
+            test "$ROS_DISTRO" = "noetic"
+            '''
+        }
+    }
+
     stages {
-        stage('Check source') {
+        stage('Checkout') {
             steps {
-                sh 'git submodule update --init --recursive'
-                sh 'test -f src/bringup/package.xml'
+                deleteDir()
+                checkout scm
+                sh '''#!/bin/bash
+                git submodule update --init --recursive
+                git rev-parse HEAD
+                git submodule status --recursive
+                test -f src/bringup/package.xml
+                test -f src/decision/package.xml
+                '''
             }
         }
 
-        stage('Build catkin_make') {
+        stage('Dependency Check') {
+            steps {
+                sh '''#!/bin/bash
+                set -eo pipefail
+
+                source /opt/ros/noetic/setup.bash
+
+                rosdep check --from-paths src --ignore-src
+                '''
+            }
+        }
+
+        stage('Code Style') {
             steps {
                 sh '''
-                bash -c '
-                cd /home/puppy/MT_ws
-                sudo rm -rf devel/ build/
-                mkdir -p devel/include
-                sudo cp -a /mnt/hgfs/Share/vehicle_plan/vehicle_plan devel/include/
-                source /opt/ros/noetic/setup.bash
-                catkin_make
-                '
+                git ls-files -z '*.cpp' '*.hpp' '*.h' |
+                    xargs -0 -r clang-format --dry-run --Werror
                 '''
+            }
+        }
+
+        stage('Static Analysis') {
+            steps {
+                sh '''
+                mkdir -p reports
+
+                cppcheck \
+                    --enable=warning,performance,portability \
+                    --error-exitcode=1 \
+                    --xml \
+                    --xml-version=2 \
+                    src 2> reports/cppcheck.xml
+                '''
+            }
+        }
+
+        stage('Build Release') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    sh '''#!/bin/bash
+                    set -eo pipefail
+                    cd /home/puppy/MT_ws
+                    sudo rm -rf devel/ build/ src/
+                    mkdir -p devel/include
+                    sudo cp -a /mnt/hgfs/Share/vehicle_plan/vehicle_plan devel/include/
+                    cd "$WORKSPACE"
+                    sudo cp -a  src/ /home/puppy/MT_ws
+                    cd /home/puppy/MT_ws
+                    mkdir -p reports
+                    source /opt/ros/noetic/setup.bash
+                    catkin_make -j4 \
+                        -DCMAKE_BUILD_TYPE=Release \
+                        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+                        -DCATKIN_ENABLE_TESTING=ON \
+                        2>&1 | tee reports/build.log
+                    '''
+                }
             }
         }
 
@@ -34,5 +111,34 @@ pipeline {
         //         }
         //     }
         // }
+    }
+
+    post {
+        always {
+            archiveArtifacts(
+                artifacts: 'reports/**',
+                allowEmptyArchive: true
+            )
+        }
+
+        success {
+            echo 'CI 构建成功'
+        }
+
+        failure {
+            echo 'CI 构建失败'
+        }
+
+        unstable {
+            echo 'CI 存在未通过的质量检查'
+        }
+
+        aborted {
+            echo 'CI 构建被终止'
+        }
+
+        cleanup {
+            deleteDir()
+        }
     }
 }
