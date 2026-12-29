@@ -45,43 +45,40 @@ pipeline {
         stage('Dependency Check') {
             steps {
                 sh '''#!/bin/bash
-                    set -euxo pipefail
+                set -eo pipefail
 
-                    echo "========== Copy Source =========="
-                    sudo cp -a src/ /home/puppy/MT_ws
+                sudo cp -a  src/ /home/puppy/MT_ws
+                cd /home/puppy/MT_ws
+                source /opt/ros/noetic/setup.bash
+                rosdep init
+                rosdep update
+                rosdep check --from-paths src --ignore-src
                 '''
-
-                dir('/home/puppy/MT_ws') {
-                    sh '''#!/bin/bash
-                    echo "HELLO JENKINS"
-                    whoami
-                    pwd
-                    '''
-                }
             }
         }
 
         stage('Code Style') {
             steps {
-                dir('/home/puppy/MT_ws') {sh '''
-                    git ls-files -z '*.cpp' '*.hpp' '*.h' |
-                        xargs -0 -r clang-format --dry-run --Werror
-                    '''}
+                sh '''
+                cd /home/puppy/MT_ws
+                git ls-files -z '*.cpp' '*.hpp' '*.h' | xargs -0 -r clang-format --dry-run --Werror
+                '''
             }
         }
 
         stage('Static Analysis') {
             steps {
-                dir('/home/puppy/MT_ws') {sh '''
-                    mkdir -p reports
+                sh '''
+                cd /home/puppy/MT_ws
+                mkdir -p reports
 
-                    cppcheck \
-                        --enable=warning,performance,portability \
-                        --error-exitcode=1 \
-                        --xml \
-                        --xml-version=2 \
-                        src 2> reports/cppcheck.xml
-                    '''}
+                cppcheck \
+                    --enable=warning,performance,portability \
+                    --error-exitcode=1 \
+                    --xml \
+                    --xml-version=2 \
+                    src 2> reports/cppcheck.xml
+                '''
             }
         }
 
