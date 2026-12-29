@@ -99,9 +99,9 @@ pipeline {
         stage('Static Analysis') {
             steps {
                 sh '''
+                sudo cp -a  src/ /home/puppy/MT_ws
                 cd /home/puppy/MT_ws
                 mkdir -p reports
-                sudo cp -a  src/ /home/puppy/MT_ws
                 ls
 
                 cppcheck \
