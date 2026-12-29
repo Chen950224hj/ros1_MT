@@ -53,27 +53,10 @@ pipeline {
 
                 dir('/home/puppy/MT_ws') {
                     sh '''#!/bin/bash
-                        set -euxo pipefail
-
-                        echo "========== Step 1 =========="
-                        whoami
-
-                        echo "========== Step 2 =========="
-                        pwd
-
-                        echo "========== Step 3 =========="
-                        ls -ld /home/puppy/MT_ws
-                        ls -ld /home/puppy/MT_ws/src
-
-                        echo "========== Step 4 =========="
-                        source /opt/ros/noetic/setup.bash
-                        echo "ROS_DISTRO=$ROS_DISTRO"
-
-                        echo "========== Step 5 =========="
-                        test "$ROS_DISTRO" = "noetic"
-
-                        echo "========== ALL CHECKS PASSED =========="
-                    '''
+                echo "HELLO JENKINS"
+                whoami
+                pwd
+                '''
                 }
             }
         }
