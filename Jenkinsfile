@@ -2,6 +2,15 @@ pipeline {
     agent any
 
     stages {
+        stage('Delete old') {
+            steps {
+                sh '''#!/bin/bash
+                cd /home/puppy/MT_ws
+                rm -rf src/
+                '''
+            }
+        }
+
         stage('Environment Check') {
             steps {
                 sh '''#!/bin/bash
